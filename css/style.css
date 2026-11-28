@@ -789,6 +789,26 @@ a {
 .heat-6 { fill: var(--blue-700); background: var(--blue-700); }
 .heat-missing { fill: var(--missing); background: var(--missing); }
 
+/* Careers page */
+.prep-0 { fill: var(--accent); background: var(--accent); }
+.prep-1 { fill: var(--blue-500); background: var(--blue-500); }
+.prep-2 { fill: var(--not-exposed); background: var(--not-exposed); }
+
+.tick-strong text {
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.bar-label {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+
+#chart-ai-postings svg {
+  min-width: 480px;
+  max-width: 700px;
+}
+
 .waffle-title {
   fill: var(--text);
   font-family: var(--font-display);
