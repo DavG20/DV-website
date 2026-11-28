@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body id="top" class="page-inner">
+<body id="top" class="page-inner" data-data-root="../data">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="top-bar">
@@ -28,8 +28,8 @@
         <p class="eyebrow">Supporting question 04</p>
         <h1>What new employment opportunities and career paths are emerging as a result of AI development?</h1>
         <p class="page-hero-lead">
-          Exposure and adoption tell us where work may change. This page will look at where
-          new roles and career paths are opening up.
+          Exposure and adoption tell us where work may change. Here we compare which countries
+          are ready to create AI-era jobs, and what employers are actually advertising for.
         </p>
       </div>
       <figure class="page-hero-figure">
@@ -37,17 +37,49 @@
       </figure>
     </header>
 
-    <section class="content-panel upcoming">
-      <h2>Visualizations coming next</h2>
+    <section class="content-panel">
       <p>
-        Planned views include emerging AI-related roles grouped by sector, and employment
-        trends that contrast declining occupations with growing ones.
+        New career paths appear where two things meet: a country that is ready for AI, and
+        employers who are hiring the people who build and run it. We use the IMF's AI
+        Preparedness Index for the first, and job postings data from Lightcast for the second,
+        comparing Italy with the rest of Europe and the world.
       </p>
-      <ul class="upcoming-list">
-        <li>New AI-related career paths by sector</li>
-        <li>Skills and roles rising alongside adoption</li>
-        <li>Where opportunity concentrates geographically</li>
-      </ul>
+      <p class="swipe-hint">On a small screen, swipe a chart sideways to see all of it.</p>
+
+      <article class="chart-block">
+        <h2>Which countries are ready to create AI jobs?</h2>
+        <p>
+          The IMF scores each country from 0 to 1 on digital infrastructure, human capital and
+          labor policies, innovation, and regulation. Hover over a bar to see the four parts.
+        </p>
+        <ul class="legend" id="legend-preparedness"></ul>
+        <div class="chart" id="chart-preparedness"></div>
+        <p class="answer">
+          Northern Europe leads. Denmark (0.78) scores even higher than the United States, followed
+          by the Netherlands, Estonia and Finland. Italy scores 0.62, in the lower half of the EU and
+          behind Germany (0.75), France (0.70) and Spain (0.65). Countries that are better prepared
+          are more likely to see new AI-related roles appear first.
+        </p>
+        <p class="source">Source: <a href="https://www.imf.org/external/datamapper/AI_PI@AIPI/ADVEC/EME/LIC">IMF, AI Preparedness Index</a> (AIPI), 2023.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>Are employers asking for AI skills?</h2>
+        <p>
+          The share of all online job postings that require at least one AI skill, such as machine
+          learning, generative AI or natural language processing, by country and year.
+        </p>
+        <ul class="legend" id="legend-ai-postings"></ul>
+        <div class="chart" id="chart-ai-postings"></div>
+        <p class="answer">
+          More and more, and fastest in the last year. AI jobs are still a small slice of all
+          postings, but the share grew in almost every country, and jumped in 2025. Singapore
+          leads (4.7%), followed by Hong Kong, Luxembourg and Spain. Italy went from 0.3% in 2018
+          to 1.3% in 2025, nearly doubling in the last year alone. That puts it ahead of Germany
+          (1.1%) and France (1.0%), but well behind Spain (3.3%).
+        </p>
+        <p class="source">Source: <a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>, based on Lightcast via the AI Index Report (2026). Grey cells: no data for that year.</p>
+      </article>
     </section>
 
     <nav class="page-turn" aria-label="Continue exploring">
@@ -82,11 +114,17 @@
         <h2>Links</h2>
         <ul>
           <li><a href="https://github.com/DavG20/DV-website">GitHub repository</a></li>
-          <li><a href="https://ilostat.ilo.org/data/">ILOSTAT</a></li>
+          <li><a href="https://www.imf.org/external/datamapper/datasets/AIPI">IMF AI Preparedness Index</a></li>
+          <li><a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a></li>
         </ul>
       </div>
     </div>
     <p class="footer-bottom"><a href="#top">↑ Back to top</a></p>
   </footer>
+
+  <div class="tooltip" id="tooltip"></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/careers.js"></script>
 </body>
 </html>
