@@ -1,0 +1,13 @@
+platform,pattern,mode,share
+Claude.ai,Directive,Automation,31.38
+Claude.ai,Feedback loop,Automation,15.97
+Claude.ai,Task iteration,Augmentation,30.41
+Claude.ai,Learning,Augmentation,16.55
+Claude.ai,Validation,Augmentation,3.08
+Claude.ai,None,None,2.61
+API,Directive,Automation,82.75
+API,Feedback loop,Automation,6.28
+API,Task iteration,Augmentation,2.68
+API,Learning,Augmentation,1.38
+API,Validation,Augmentation,1.41
+API,None,None,5.51

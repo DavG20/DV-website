@@ -1,0 +1,23 @@
+occupation_group,soc_code,claude_ai_automation,api_automation,claude_ai_share,api_share,hours_without_ai,minutes_with_ai
+Management,11-0000,43.9,95.58,5.9,6.28,6.5,47.74
+Business and Financial Operations,13-0000,42.61,94.92,5.77,4.63,6.34,42.57
+Computer and Mathematical,15-0000,63.9,94.58,23.8,28.17,5.35,41.76
+Architecture and Engineering,17-0000,44.89,91.99,3.56,3.97,5.63,49.96
+"Life, Physical, and Social Science",19-0000,40.46,93.23,4.51,4.29,5.43,47.46
+Community and Social Service,21-0000,40.01,89.41,2.57,1.03,3.77,85.93
+Legal,23-0000,34.57,84.7,1.02,0.36,6.31,51.68
+Educational Instruction and Library,25-0000,42.77,92.28,12.79,6.16,4.7,33.62
+"Arts, Design, Entertainment, Sports, and Media",27-0000,35.85,94.83,13.55,12.64,4.97,43.3
+Healthcare Practitioners and Technical,29-0000,41.62,90.32,3.31,0.76,2.52,42.48
+Healthcare Support,31-0000,39.08,93.08,0.62,0.41,1.33,23.29
+Protective Service,33-0000,73.58,97.36,0.33,1.71,1.75,13.94
+Food Preparation and Serving Related,35-0000,49.13,90.86,0.48,0.36,1.63,18.01
+Building and Grounds Cleaning and Maintenance,37-0000,47.06,91.33,0.13,0.07,5.17,42.02
+Personal Care and Service,39-0000,55.87,95.23,1.23,1.95,2.21,21.03
+Sales and Related,41-0000,43.79,90.78,9.14,3.72,2.48,30.17
+Office and Administrative Support,43-0000,56.02,94.41,7.89,11.92,4.28,25.01
+"Farming, Fishing, and Forestry",45-0000,65.07,99,0.04,0.1,1.41,16.66
+Construction and Extraction,47-0000,66.21,96.29,0.1,0.08,3.04,25.39
+"Installation, Maintenance, and Repair",49-0000,69.44,96.41,0.62,1.1,2.64,28.55
+Production,51-0000,63.72,94.11,1.04,1.05,5.26,62.45
+Transportation and Material Moving,53-0000,51.74,95.66,0.34,0.8,2.63,26.28
