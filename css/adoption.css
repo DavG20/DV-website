@@ -1,0 +1,10 @@
+/* Adoption page (pages/adoption.html): company size colors, heatmap.
+   Load after css/style.css, which holds the shared tokens, layout and chart styles. */
+
+#chart-heatmap svg {
+  min-width: 480px;
+}
+
+.size-0 { fill: var(--blue-250); background: var(--blue-250); }
+.size-1 { fill: var(--blue-500); background: var(--blue-500); }
+.size-2 { fill: var(--blue-700); background: var(--blue-700); }

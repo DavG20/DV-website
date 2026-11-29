@@ -59,6 +59,44 @@ function truncate(text, max) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+// ---------- Motion (same behavior as the tasks page) ----------
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dur = (ms) => (REDUCED ? 0 : ms);
+
+// Run fn once, the first time the element scrolls into view
+function whenVisible(selector, fn) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  if (REDUCED || !("IntersectionObserver" in window)) return fn();
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        fn();
+      }
+    },
+    { threshold: 0.25 },
+  );
+  io.observe(el);
+}
+
+// Hovering a legend item fades every mark that doesn't belong to it.
+// keyOf(markDatum) must return the legend label the mark belongs to.
+function legendHighlight(container, markSelector, keyOf) {
+  d3.select(container)
+    .selectAll("li")
+    .style("cursor", "pointer")
+    .on("mouseenter", function (event, label) {
+      d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", (l) => (l === label ? 1 : 0.4));
+      d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", (m) => (keyOf(m) === label ? 1 : 0.15));
+    })
+    .on("mouseleave", function () {
+      d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", 1);
+      d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", 1);
+    });
+}
+
 // Round shares to whole squares so each waffle has exactly 100
 function toSquares(values) {
   const floors = values.map((v) => Math.floor(v.share));

@@ -1,5 +1,5 @@
 // Charts for pages/careers.html (supporting question 04).
-// Needs js/common.js (DATA_ROOT, has, load, createSvg, legend, addHover).
+// Needs js/common.js (DATA_ROOT, has, load, createSvg, legend, addHover, whenVisible, dur, legendHighlight).
 // All colors live in css/style.css; marks only get class names here.
 
 const AI_POSTING_BINS = [0.5, 1, 1.5, 2, 2.5, 3]; // % of job postings -> 7 bins
@@ -14,7 +14,8 @@ function preparednessBarChart(data) {
   const margin = { top: 10, right: 60, bottom: 40, left: 130 };
   const height = margin.top + margin.bottom + data.length * 22;
 
-  legend("#legend-preparedness", ["Italy", "Other EU countries", "Non-EU reference"], "prep");
+  const kindLabels = ["Italy", "Other EU countries", "Non-EU reference"];
+  legend("#legend-preparedness", kindLabels, "prep");
 
   const svg = createSvg("#chart-preparedness", width, height);
   svg.attr("aria-label", "Bar chart of the IMF AI Preparedness Index 2023 for EU countries and five reference economies");
@@ -55,7 +56,7 @@ function preparednessBarChart(data) {
 
   const kind = (d) => (d.country === HIGHLIGHT ? 0 : d.reference ? 2 : 1);
 
-  svg
+  const bars = svg
     .append("g")
     .selectAll("rect")
     .data(data)
@@ -63,7 +64,7 @@ function preparednessBarChart(data) {
     .attr("class", (d) => `mark prep-${kind(d)}`)
     .attr("x", x(0))
     .attr("y", (d) => y(d.country))
-    .attr("width", (d) => x(d.index) - x(0))
+    .attr("width", 0)
     .attr("height", y.bandwidth())
     .attr("rx", 2)
     .call(
@@ -76,7 +77,7 @@ function preparednessBarChart(data) {
         `<br>Regulation and ethics: ${fmtIndex(d["Regulation and ethics"])}`,
     );
 
-  svg
+  const labels = svg
     .append("g")
     .selectAll("text")
     .data(data)
@@ -85,7 +86,25 @@ function preparednessBarChart(data) {
     .attr("x", (d) => x(d.index) + 6)
     .attr("y", (d) => y(d.country) + y.bandwidth() / 2)
     .attr("dy", "0.35em")
+    .style("opacity", 0)
     .text((d) => fmtIndex(d.index));
+
+  legendHighlight("#legend-preparedness", "#chart-preparedness .mark", (d) => kindLabels[kind(d)]);
+
+  // Bars grow from the axis, top to bottom; values appear once each bar is in place
+  whenVisible("#chart-preparedness", () => {
+    bars
+      .transition()
+      .delay((d, i) => dur(i * 30))
+      .duration(dur(800))
+      .ease(d3.easeCubicOut)
+      .attr("width", (d) => x(d.index) - x(0));
+    labels
+      .transition()
+      .delay((d, i) => dur(500 + i * 30))
+      .duration(dur(400))
+      .style("opacity", 1);
+  });
 }
 
 // ---------- 2. Heatmap: share of job postings that require AI skills ----------
@@ -142,7 +161,7 @@ function aiPostingsHeatmap(data) {
     .call((g) => g.select(".domain").remove())
     .call((g) => g.selectAll(".tick").classed("tick-strong", (c) => c === HIGHLIGHT));
 
-  svg
+  const cellMarks = svg
     .append("g")
     .selectAll("rect")
     .data(cells)
@@ -153,10 +172,23 @@ function aiPostingsHeatmap(data) {
     .attr("width", x.bandwidth())
     .attr("height", y.bandwidth())
     .attr("rx", 2)
+    .style("opacity", 0)
     .call(
       addHover,
       (d) => `<strong>${d.country}, ${d.year}</strong>${d.share == null ? "No data" : `${d3.format(".2f")(d.share)}% of job postings require AI skills`}`,
     );
+
+  // The extra "no data" legend item has no datum, so it highlights the empty cells
+  legendHighlight("#legend-ai-postings", "#chart-ai-postings .mark", (d) => (d.share == null ? undefined : binLabels[bin(d.share)]));
+
+  // Cells fade in year by year, so the color spreads from left to right
+  whenVisible("#chart-ai-postings", () => {
+    cellMarks
+      .transition()
+      .delay((d) => dur(years.indexOf(d.year) * 160 + countries.indexOf(d.country) * 10))
+      .duration(dur(400))
+      .style("opacity", 1);
+  });
 }
 
 // ---------- Load data ----------

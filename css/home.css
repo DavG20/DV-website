@@ -1,0 +1,452 @@
+/* Homepage (index.html): hero, overlay nav, bands and portal cards.
+   Load after css/style.css, which holds the shared tokens, layout and chart styles. */
+
+.page-home {
+  background:
+    radial-gradient(ellipse 90% 40% at 80% 0%, rgba(42, 157, 143, 0.14), transparent 50%),
+    linear-gradient(180deg, #061022 0%, #061022 100vh, #e8eef5 100vh, #eef2f6 55%, #e9efe9 100%);
+}
+
+/* Home: overlay nav on hero, then solid bar after scroll */
+.page-home .top-bar-home {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.page-home .top-bar-home .top-bar-brand,
+.page-home .top-bar-home .top-bar-nav a {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.page-home .top-bar-home .top-bar-nav a:hover {
+  color: #fff;
+}
+
+.page-home .top-bar-home.is-scrolled {
+  position: fixed;
+  background: rgba(243, 245, 249, 0.94);
+  border-bottom-color: rgba(1, 37, 120, 0.08);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(1, 37, 120, 0.06);
+}
+
+.page-home .top-bar-home.is-scrolled .top-bar-brand {
+  color: var(--unige-blue);
+}
+
+.page-home .top-bar-home.is-scrolled .top-bar-nav a {
+  color: var(--text-secondary);
+}
+
+.page-home .top-bar-home.is-scrolled .top-bar-nav a:hover {
+  color: var(--unige-blue);
+}
+
+/* ---------- Home hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  color: #fff;
+  overflow: hidden;
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  filter: var(--grade-hero);
+  animation: hero-zoom 18s var(--ease) forwards;
+}
+
+.hero-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(115deg, rgba(2, 11, 26, 0.55) 0%, transparent 48%),
+    radial-gradient(ellipse at 78% 72%, rgba(212, 163, 115, 0.18), transparent 42%);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(4, 24, 51, 0.45) 0%, rgba(1, 37, 120, 0.35) 38%, rgba(2, 11, 26, 0.94) 100%),
+    radial-gradient(ellipse at 16% 22%, rgba(42, 157, 143, 0.35), transparent 48%),
+    radial-gradient(ellipse at 88% 8%, rgba(26, 79, 122, 0.45), transparent 40%);
+  pointer-events: none;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 7rem 1.5rem 4.5rem;
+  animation: rise-in 0.9s var(--ease) both;
+}
+
+.hero-copy h1 {
+  margin: 0 0 1rem;
+  color: #f7fafc;
+  font-size: clamp(2.375rem, 5.5vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+  text-shadow: 0 12px 40px rgba(2, 11, 26, 0.35);
+}
+
+.hero-lead {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  line-height: 1.45;
+  max-width: 28ch;
+  color: #c5d6e4;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease), background 0.25s ease, color 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #f8f4ef 0%, #ffffff 45%, #e8f6f3 100%);
+  color: var(--unige-blue);
+  box-shadow: 0 10px 28px rgba(2, 11, 26, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #fff 0%, #eef8f5 100%);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Home bands ---------- */
+
+.band {
+  padding: 4.5rem 1.5rem;
+}
+
+.band-inner {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.band-note {
+  margin: 1rem 0 0;
+  max-width: 42rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.band-question {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(42, 157, 143, 0.35), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(212, 163, 115, 0.16), transparent 40%),
+    linear-gradient(145deg, #020b1a 0%, #041833 28%, #012578 62%, #0a4a5c 100%);
+  color: #fff;
+}
+
+.band-question::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.04) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.band-question .band-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.story-kicker {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #8fd4c8;
+  max-width: 28ch;
+}
+
+.story-quote {
+  margin: 0;
+  color: #f4f8fb;
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  line-height: 1.22;
+  max-width: 20ch;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.band-question .band-note {
+  color: #b7c9d8;
+  margin-top: 1.5rem;
+}
+
+.band-audience {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(42, 157, 143, 0.1), transparent 45%),
+    radial-gradient(ellipse at 100% 80%, rgba(1, 37, 120, 0.08), transparent 40%),
+    linear-gradient(180deg, #f4f7fb 0%, #eef3f1 55%, #f7f3ee 100%);
+  border-bottom: 1px solid rgba(1, 37, 120, 0.08);
+}
+
+.invite-title {
+  margin: 0 0 2rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  color: var(--unige-blue);
+  max-width: 18ch;
+}
+
+.invite-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.invite-grid li {
+  position: relative;
+  padding: 1.25rem 0 1.25rem 1.25rem;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, var(--seafoam), var(--accent-warm)) 1;
+}
+
+.invite-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--ink);
+  max-width: 28ch;
+}
+
+.band-explore {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(1, 37, 120, 0.06), transparent 55%),
+    linear-gradient(180deg, #e9eef4 0%, #eef2f6 40%, #e7efec 100%);
+}
+
+.band-explore h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  color: var(--unige-blue);
+}
+
+.portal-grid {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.portal {
+  position: relative;
+  display: grid;
+  grid-template-rows: 220px auto;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(180deg, #ffffff 0%, var(--cream) 100%);
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(1, 37, 120, 0.1);
+  box-shadow: 0 10px 28px rgba(4, 24, 51, 0.08);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  animation: rise-in 0.8s var(--ease) both;
+}
+
+.portal:nth-child(1) { animation-delay: 0.05s; }
+.portal:nth-child(2) { animation-delay: 0.12s; }
+.portal:nth-child(3) { animation-delay: 0.19s; }
+.portal:nth-child(4) { animation-delay: 0.26s; }
+
+.portal:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 44px rgba(4, 24, 51, 0.16);
+}
+
+.portal-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+}
+
+.portal-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(4, 24, 51, 0.35) 100%);
+  pointer-events: none;
+}
+
+.portal:nth-child(1) .portal-media::after {
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(4, 24, 51, 0.4) 100%),
+    linear-gradient(135deg, rgba(1, 37, 120, 0.2), transparent 55%);
+}
+
+.portal:nth-child(2) .portal-media::after {
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(4, 24, 51, 0.4) 100%),
+    linear-gradient(135deg, rgba(42, 157, 143, 0.22), transparent 55%);
+}
+
+.portal:nth-child(3) .portal-media::after {
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(4, 24, 51, 0.4) 100%),
+    linear-gradient(135deg, rgba(26, 79, 122, 0.28), transparent 55%);
+}
+
+.portal:nth-child(4) .portal-media::after {
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(4, 24, 51, 0.4) 100%),
+    linear-gradient(135deg, rgba(212, 163, 115, 0.22), transparent 55%);
+}
+
+.portal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--grade-portal);
+  transition: transform 0.7s var(--ease), filter 0.4s ease;
+}
+
+.portal:hover img {
+  transform: scale(1.05);
+  filter: contrast(1.08) saturate(0.95) brightness(1);
+}
+
+.portal-body {
+  padding: 1.35rem 1.35rem 1.5rem;
+}
+
+.portal-index {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--seafoam);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.portal h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--unige-blue);
+}
+
+.portal p {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.portal-cta {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.portal-cta::after {
+  content: " →";
+}
+
+/* ---------- Motion and responsive (home) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-media img,
+  .hero-copy,
+  .portal {
+    animation: none;
+  }
+  .portal:hover,
+  .btn:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .invite-grid,
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portal {
+    grid-template-rows: 180px auto;
+  }
+
+  .portal-media {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-copy {
+    padding: 5.5rem 1rem 3rem;
+  }
+
+  .hero-copy h1 {
+    max-width: 12ch;
+  }
+
+  .band {
+    padding: 3rem 1rem;
+  }
+}
