@@ -76,6 +76,67 @@
     items.append("span").text((d) => d);
   }
 
+  // ---------- Motion helpers ----------
+
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dur = (ms) => (REDUCED ? 0 : ms);
+
+  // Run fn once, the first time the element scrolls into view
+  function whenVisible(selector, fn) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    if (REDUCED || !("IntersectionObserver" in window)) return fn();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          fn();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+  }
+
+  // Hovering a legend item fades every mark that doesn't belong to it
+  function legendHighlight(container, markSelector, keyOf) {
+    d3.select(container)
+      .selectAll("li")
+      .style("cursor", "pointer")
+      .on("mouseenter", function (event, label) {
+        d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", (l) => (l === label ? 1 : 0.4));
+        d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", (m) => (keyOf(m) === label ? 1 : 0.15));
+      })
+      .on("mouseleave", function () {
+        d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", 1);
+        d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", 1);
+      });
+  }
+
+  // Count a number up from 0 inside an element (HTML or SVG text)
+  function countUp(selection, to, format, ms = 1200) {
+    selection
+      .transition()
+      .duration(dur(ms))
+      .ease(d3.easeCubicOut)
+      .tween("text", function () {
+        const i = d3.interpolateNumber(0, to);
+        return (t) => {
+          this.textContent = format(i(t));
+        };
+      });
+  }
+
+  function statTiles() {
+    d3.selectAll(".stat-number").each(function () {
+      const el = d3.select(this);
+      const to = +this.dataset.count;
+      const suffix = this.dataset.suffix || "";
+      el.text(`0${suffix}`);
+      countUp(el, to, (v) => `${Math.round(v)}${suffix}`, 1400);
+    });
+  }
+
   function truncate(text, max) {
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   }
@@ -103,8 +164,9 @@
       "Two pie charts comparing how conversations split across collaboration patterns on Claude.ai and the API"
     );
     const pie = d3.pie().sort(null).value((d) => d.share);
-    const arc = d3.arc().innerRadius(0).outerRadius(radius);
-    const labelArc = d3.arc().innerRadius(radius * 0.62).outerRadius(radius * 0.62);
+    const arc = d3.arc().innerRadius(radius * 0.52).outerRadius(radius).padAngle(0.006);
+    const labelArc = d3.arc().innerRadius(radius * 0.77).outerRadius(radius * 0.77);
+    legendHighlight("#legend-pie", "#chart-pie .slice, #chart-pie .slice-label, #chart-pie .slice-callout", (d) => (d.data || d.d.data).pattern);
 
     platforms.forEach((p, pi) => {
       const values = PATTERNS.map((pattern) => data.find((d) => d.platform === p.key && d.pattern === pattern));
@@ -119,11 +181,12 @@
         .attr("text-anchor", "middle")
         .text(p.title);
 
-      g.selectAll("path")
+      const slices = g
+        .selectAll("path")
         .data(pie(values))
         .join("path")
         .attr("class", (d) => `mark slice pat-${PATTERNS.indexOf(d.data.pattern)}`)
-        .attr("d", arc)
+        .attr("d", (d) => arc({ ...d, endAngle: d.startAngle }))
         .attr("fill", (d) => PAT_COLORS[PATTERNS.indexOf(d.data.pattern)])
         .attr("stroke", C.surface)
         .attr("stroke-width", 2)
@@ -133,6 +196,37 @@
             `<strong>${d.data.pattern} · ${p.key}</strong>${pct(d.data.share)} of conversations<br>` +
             `<span class="tooltip-note">${d.data.mode === "None" ? "" : `${d.data.mode}. `}${PATTERN_TEXT[d.data.pattern]}</span>`
         );
+
+      // Hovered slice pops out, the others fade
+      slices
+        .on("mouseenter.pop", function (event, d) {
+          const a = (d.startAngle + d.endAngle) / 2;
+          d3.select(this).transition("pop").duration(200).attr("transform", `translate(${Math.sin(a) * 10},${-Math.cos(a) * 10})`);
+          slices.filter((s) => s !== d).transition("pop").duration(200).style("opacity", 0.45);
+        })
+        .on("mouseleave.pop", function () {
+          slices.transition("pop").duration(200).attr("transform", null).style("opacity", 1);
+        });
+
+      // Big automation share in the middle of the donut
+      const center = g.append("g").attr("pointer-events", "none");
+      const centerNum = center
+        .append("text")
+        .attr("text-anchor", "middle")
+        .attr("y", 6)
+        .attr("font-family", "Fraunces, Georgia, serif")
+        .attr("font-size", 38)
+        .attr("font-weight", 700)
+        .attr("fill", C.auto700)
+        .text("0%");
+      center
+        .append("text")
+        .attr("text-anchor", "middle")
+        .attr("y", 28)
+        .attr("font-size", 12)
+        .attr("font-weight", 600)
+        .attr("fill", C.text)
+        .text("automation");
 
       // Direct labels: inside the slices big enough to hold them
       g.selectAll("text.slice-label")
@@ -180,6 +274,22 @@
         .attr("fill", C.text)
         .text((s) => `${s.d.data.pattern} ${d3.format(".1f")(s.d.data.share)}%`);
 
+      const labelsAndCallouts = g.selectAll("text.slice-label, g.slice-callout").style("opacity", 0);
+      whenVisible("#chart-pie", () => {
+        const sweep = d3.interpolate(0, 2 * Math.PI);
+        slices
+          .transition()
+          .delay(dur(pi * 250))
+          .duration(dur(1200))
+          .ease(d3.easeCubicInOut)
+          .attrTween("d", (d) => (t) => {
+            const a = sweep(t);
+            return arc({ ...d, startAngle: Math.min(d.startAngle, a), endAngle: Math.min(d.endAngle, a) });
+          });
+        labelsAndCallouts.transition().delay(dur(1100 + pi * 250)).duration(dur(500)).style("opacity", 1);
+        countUp(centerNum, automation, (v) => `${Math.round(v)}%`, 1400);
+      });
+
       svg
         .append("text")
         .attr("class", "axis-label")
@@ -197,6 +307,7 @@
     const autoBin = (v) => d3.bisectRight(AUTO_BINS, v);
 
     legend("#legend-pack", AUTO_LABELS, (d, i) => `auto-${i}`, (d, i) => AUTO_COLORS[i]);
+    legendHighlight("#legend-pack", "#chart-pack .pack-leaf", (d) => AUTO_LABELS[autoBin(d.data.automation_pct)]);
 
     const groups = d3.groups(data, (d) => d.activity_group).map(([name, children]) => ({ name, children }));
     const root = d3
@@ -212,7 +323,7 @@
       "Circle packing of work activities in Claude.ai conversations, grouped by O*NET activity group and colored by automation share"
     );
 
-    svg
+    const groupCircles = svg
       .append("g")
       .selectAll("circle")
       .data(root.descendants().filter((d) => d.depth === 1))
@@ -220,7 +331,7 @@
       .attr("class", "pack-group")
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", (d) => d.r)
+      .attr("r", 0)
       .attr("fill", C.sand)
       .attr("stroke", C.border)
       .call(addHover, (d) => `<strong>${d.data.name}</strong>${pct(d.value)} of all conversations<br>${d.children.length} activities shown`);
@@ -250,7 +361,7 @@
       .attr("text-anchor", "middle")
       .text((d) => truncate(d.data.name, Math.floor(d.r / 2.3)));
 
-    svg
+    const leaves = svg
       .append("g")
       .selectAll("circle")
       .data(root.leaves())
@@ -258,7 +369,7 @@
       .attr("class", (d) => `mark pack-leaf auto-${autoBin(d.data.automation_pct)}`)
       .attr("cx", (d) => d.x)
       .attr("cy", (d) => d.y)
-      .attr("r", (d) => Math.max(0, d.r))
+      .attr("r", 0)
       .attr("fill", (d) => AUTO_COLORS[autoBin(d.data.automation_pct)])
       .attr("stroke", C.surface)
       .attr("stroke-width", 1)
@@ -284,6 +395,27 @@
       .attr("font-size", 10.5)
       .attr("pointer-events", "none")
       .attr("fill", (d) => ([0, 1, 5].includes(autoBin(d.data.automation_pct)) ? "#fff" : C.text));
+
+    const packText = svg.selectAll(".pack-group-label, .pack-labels").style("opacity", 0);
+    whenVisible("#chart-pack", () => {
+      groupCircles.transition().duration(dur(700)).ease(d3.easeCubicOut).attr("r", (d) => d.r);
+      leaves
+        .transition()
+        .delay((d, i) => dur(350 + i * 14))
+        .duration(dur(650))
+        .ease(d3.easeBackOut.overshoot(1.4))
+        .attr("r", (d) => Math.max(0, d.r));
+      packText.transition().delay(dur(1300)).duration(dur(600)).style("opacity", 1);
+    });
+
+    // Hovered activity grows a little
+    leaves
+      .on("mouseenter.grow", function (event, d) {
+        d3.select(this).raise().transition("grow").duration(150).attr("r", d.r * 1.12).attr("stroke", C.text).attr("stroke-width", 2);
+      })
+      .on("mouseleave.grow", function (event, d) {
+        d3.select(this).transition("grow").duration(150).attr("r", d.r).attr("stroke", C.surface).attr("stroke-width", 1);
+      });
 
     labels.each(function (d) {
       const words = d.data.activity.replace(/\.$/, "").split(" ");
@@ -368,7 +500,7 @@
       .append("line")
       .attr("class", "dumbbell-line")
       .attr("x1", (d) => x(opts.a(d)))
-      .attr("x2", (d) => x(opts.b(d)))
+      .attr("x2", (d) => x(opts.a(d)))
       .attr("y1", cy)
       .attr("y2", cy)
       .attr("stroke", C.axis)
@@ -378,7 +510,7 @@
       row
         .append("circle")
         .attr("class", `mark dumbbell-dot ${opts.dotClass[i]}`)
-        .attr("cx", (d) => x(accessor(d)))
+        .attr("cx", (d) => x(opts.a(d)))
         .attr("cy", cy)
         .attr("r", 7)
         .attr("fill", DOT_COLORS[opts.dotClass[i]])
@@ -409,6 +541,14 @@
         .text((d) => opts.valueFormat(accessor(d)));
     });
 
+    const values = svg.selectAll(".dumbbell-value").style("opacity", 0);
+    whenVisible(container, () => {
+      const t = (sel) => sel.transition().delay((d, j) => dur(j * 55)).duration(dur(900)).ease(d3.easeCubicOut);
+      t(row.select(".dumbbell-line")).attr("x2", (d) => x(opts.b(d)));
+      t(row.select(".dumbbell-dot:nth-of-type(2)")).attr("cx", (d) => x(opts.b(d)));
+      values.transition().delay((d, j) => dur(700 + Math.floor(j / 2) * 55)).duration(dur(400)).style("opacity", 1);
+    });
+
     // Wide invisible hit area per row for the tooltip
     row
       .append("rect")
@@ -418,7 +558,9 @@
       .attr("width", width - margin.left - margin.right)
       .attr("height", y.step())
       .attr("fill", "transparent")
-      .call(addHover, opts.tooltip);
+      .call(addHover, opts.tooltip)
+      .on("mouseenter.focus", (event, d) => row.transition("focus").duration(150).attr("opacity", (r) => (r === d ? 1 : 0.3)))
+      .on("mouseleave.focus", () => row.transition("focus").duration(150).attr("opacity", 1));
   }
 
   function automationDumbbell(data) {
@@ -438,9 +580,9 @@
       axisLabel: "Share of conversations that are automation (rest is augmentation)",
       ariaLabel: "Dumbbell plot of the automation share of AI use by occupation group, Claude.ai compared with the API",
       tooltip: (d) =>
-        `<strong>${d.occupation_group}</strong>Automation on Claude.ai: ${pct(d.claude_ai_automation)}<br>` +
+        `<strong>${d.occupation_group}</strong>Automation in the chat app: ${pct(d.claude_ai_automation)}<br>` +
         `Automation via the API: ${pct(d.api_automation)}<br>` +
-        `<span class="tooltip-note">${pct(d.claude_ai_share)} of Claude.ai and ${pct(d.api_share)} of API task use</span>`,
+        `<span class="tooltip-note">${pct(d.claude_ai_share)} of chat and ${pct(d.api_share)} of API task use</span>`,
     });
   }
 
@@ -478,6 +620,8 @@
     return d;
   };
   const load = (file) => d3.csv(`${DATA_ROOT}/${file}`, num);
+
+  if (has("#stat-row")) whenVisible("#stat-row", statTiles);
 
   Promise.all([
     load("tasks_collaboration_patterns.csv"),
