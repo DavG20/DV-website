@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=3">
 </head>
-<body id="top" class="page-inner">
+<body id="top" class="page-inner" data-data-root="../data">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="top-bar">
@@ -28,8 +28,8 @@
         <p class="eyebrow">Supporting question 02</p>
         <h1>How is AI currently being used to automate or assist with workplace tasks?</h1>
         <p class="page-hero-lead">
-          This view will show where AI takes over tasks versus where it supports people,
-          from writing and coding to customer service and analysis.
+          Here we look at the tasks themselves: whether AI completes them on its own or helps a person
+          do them, which work activities it touches, and how much time it saves.
         </p>
       </div>
       <figure class="page-hero-figure">
@@ -37,29 +37,105 @@
       </figure>
     </header>
 
-    <section class="content-panel upcoming">
-      <h2>Visualizations coming next</h2>
-      <p>
-        Planned charts include task-based views of automation and human–AI collaboration,
-        drawing on the Anthropic Economic Index and related workplace usage data.
-      </p>
-      <ul class="upcoming-list">
-        <li>Tasks most often automated by AI</li>
-        <li>Tasks where AI assists rather than replaces</li>
-        <li>Differences across occupations and industries</li>
-      </ul>
+    <section class="stat-row" id="stat-row" aria-label="Key numbers on this page">
+      <div class="stat-tile stat-auto">
+        <p class="stat-number" data-count="89" data-suffix="%">89%</p>
+        <p class="stat-text">of business use through the API is <strong>automation</strong>: AI does the task itself</p>
+      </div>
+      <div class="stat-tile stat-aug">
+        <p class="stat-number" data-count="50" data-suffix="%">50%</p>
+        <p class="stat-text">of chat conversations are <strong>augmentation</strong>: a person works together with AI</p>
+      </div>
+      <div class="stat-tile stat-time">
+        <p class="stat-number" data-count="8" data-suffix="×">8×</p>
+        <p class="stat-text"><strong>faster</strong>: a 6.5-hour management task takes about 48 minutes with AI</p>
+      </div>
+      <div class="stat-tile stat-auto">
+        <p class="stat-number" data-count="85" data-suffix="%">85%</p>
+        <p class="stat-text">of conversations about <strong>fixing computer problems</strong> are automated</p>
+      </div>
     </section>
 
-    <nav class="page-turn" aria-label="Continue exploring">
-      <a class="page-turn-prev" href="jobs.html">
-        <span>Previous</span>
-        <strong>Jobs and opportunities</strong>
-      </a>
-      <a href="adoption.html">
-        <span>Next question</span>
-        <strong>Adoption over time</strong>
-      </a>
-    </nav>
+    <section class="content-panel">
+      <p class="swipe-hint">On a small screen, swipe a chart sideways to see all of it.</p>
+
+      <article class="chart-block">
+        <h2>Does AI do the task, or help a person do it?</h2>
+        <p>
+          Every conversation is sorted into one collaboration pattern. In <em>automation</em> patterns
+          (orange) AI completes the task itself; in <em>augmentation</em> patterns (blue) the person
+          stays in the loop and works with AI. The two pies compare people chatting with the AI assistant Claude
+          on Claude.ai (the "chat app") with businesses calling it from their own software through the API.
+        </p>
+        <ul class="legend" id="legend-pie"></ul>
+        <div class="chart" id="chart-pie"></div>
+        <p class="answer">
+          It depends on who is using it. In the chat app the split is almost even: about 47% of
+          conversations are automation and 50% augmentation, with task iteration (30%) nearly as common
+          as simply handing over the task (31%). Through the API, where AI is built into business
+          software, 89% is automation and 83% is plain directive use. When AI runs inside a company's
+          systems it mostly replaces the task step; when a person sits at the keyboard it mostly assists.
+        </p>
+        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, global conversations, May 2026.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>Which work activities does AI take part in?</h2>
+        <p>
+          Each circle is one work activity from the U.S. Department of Labor's O*NET database, sized by
+          its share of all chat conversations. Activities sit inside their broader activity group.
+          Color shows how often the activity is automated rather than assisted.
+        </p>
+        <ul class="legend" id="legend-pack"></ul>
+        <div class="chart chart-square" id="chart-pack"></div>
+        <p class="answer">
+          Most AI use is knowledge work. Giving advice (24% of conversations), getting information (12%),
+          creative work (12%) and writing documents (11%) make up the largest groups. Technical
+          activities lean toward automation: resolving computer problems and diagnosing system problems
+          are automated in about 84% of conversations. Activities about people and meaning stay
+          assisted: editing documents (27% automated), teaching (24%) and explaining technical details
+          (23%) are mostly done together with a person.
+        </p>
+        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, chat conversations, May 2026; activities follow the <a href="https://www.onetcenter.org/database.html">O*NET intermediate work activities</a>. Activities under 0.1% of conversations are left out.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>Which occupations see the most automation?</h2>
+        <p>
+          For each occupation group, the two dots show the share of AI use that is automation
+          in the chat app and through the API. The longer the bar, the bigger the gap.
+        </p>
+        <ul class="legend" id="legend-dumbbell-auto"></ul>
+        <div class="chart" id="chart-dumbbell-auto"></div>
+        <p class="answer">
+          Through the API, every occupation group is automated at least 84% of the time. In the chat app the
+          picture is more varied. Protective service (74%), installation and repair (69%) and computer
+          and mathematical tasks (64%) are mostly handed over, while legal (35%) and arts, design and
+          media tasks (36%) are mostly done with a person in the loop. The gap is widest for creative and
+          legal work, where people chatting keep control, but automated systems do not.
+        </p>
+        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, May 2026, tasks grouped by <a href="https://www.bls.gov/soc/2018/major_groups.htm">SOC major occupation group</a>. Groups under 0.3% of chat use are left out.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>How much time does AI assistance save?</h2>
+        <p>
+          For each conversation, the task is scored for how long it would take a professional without AI,
+          and how long it took with AI. The dots show the average for each occupation group.
+        </p>
+        <ul class="legend" id="legend-dumbbell-time"></ul>
+        <div class="chart" id="chart-dumbbell-time"></div>
+        <p class="answer">
+          Tasks that would take hours shrink to under an hour. A typical management task is estimated at
+          6.5 hours without AI and 48 minutes with it; legal and business tasks drop from over 6 hours to
+          under an hour. The longest tasks come from professional desk jobs, while tasks in healthcare support or
+          food service are short to begin with. These are model-based estimates of the task in the
+          conversation, not measured working time, and they leave out the time spent checking the result.
+        </p>
+        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, chat conversations, May 2026 (mean estimated human-only time and human-with-AI time per task).</p>
+      </article>
+    </section>
+
   </main>
 
   <footer class="site-footer">
@@ -83,10 +159,15 @@
         <ul>
           <li><a href="https://github.com/DavG20/DV-website">GitHub repository</a></li>
           <li><a href="https://huggingface.co/datasets/Anthropic/EconomicIndex">Anthropic Economic Index</a></li>
+          <li><a href="https://www.onetcenter.org/database.html">O*NET database</a></li>
         </ul>
       </div>
     </div>
     <p class="footer-bottom"><a href="#top">↑ Back to top</a></p>
   </footer>
+
+  <div class="tooltip" id="tooltip"></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="../js/tasks.js?v=3"></script>
 </body>
 </html>
