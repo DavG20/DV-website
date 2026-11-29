@@ -49,7 +49,7 @@ function heatmap(data) {
     .call(d3.axisLeft(y).tickSize(0).tickPadding(6))
     .call((g) => g.select(".domain").remove());
 
-  svg
+  const cells = svg
     .append("g")
     .selectAll("rect")
     .data(data)
@@ -60,7 +60,19 @@ function heatmap(data) {
     .attr("width", x.bandwidth())
     .attr("height", y.bandwidth())
     .attr("rx", 2)
+    .style("opacity", 0)
     .call(addHover, (d) => `<strong>${d.country}, ${d.year}</strong>${d.value == null ? "No data" : `${pct(d.value)} of enterprises use AI`}`);
+
+  legendHighlight("#legend-heat", "#chart-heatmap .mark", (d) => (d.value == null ? null : binLabels[bin(d.value)]));
+
+  // Cells fade in year by year, so the color spreads from left to right
+  whenVisible("#chart-heatmap", () => {
+    cells
+      .transition()
+      .delay((d) => dur(years.indexOf(d.year) * 220 + countries.indexOf(d.country) * 12))
+      .duration(dur(400))
+      .style("opacity", 1);
+  });
 }
 
 // ---------- 2. Grouped bar chart: adoption by enterprise size ----------
@@ -108,7 +120,7 @@ function groupedBarChart(data) {
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x0).tickSize(0).tickPadding(8));
 
-  svg
+  const bars = svg
     .append("g")
     .selectAll("g")
     .data(countries)
@@ -119,11 +131,24 @@ function groupedBarChart(data) {
     .join("rect")
     .attr("class", (d) => `mark size-${SIZES.indexOf(d.size)}`)
     .attr("x", (d) => x1(d.size))
-    .attr("y", (d) => y(d.value))
+    .attr("y", y(0))
     .attr("width", x1.bandwidth())
-    .attr("height", (d) => y(0) - y(d.value))
+    .attr("height", 0)
     .attr("rx", 2)
     .call(addHover, (d) => `<strong>${d.country}</strong>${d.size}: ${pct(d.value)} of enterprises use AI`);
+
+  legendHighlight("#legend-size", "#chart-grouped .mark", (d) => d.size);
+
+  // Bars rise from the baseline, country by country
+  whenVisible("#chart-grouped", () => {
+    bars
+      .transition()
+      .delay((d) => dur(countries.indexOf(d.country) * 60 + SIZES.indexOf(d.size) * 90))
+      .duration(dur(700))
+      .ease(d3.easeCubicOut)
+      .attr("y", (d) => y(d.value))
+      .attr("height", (d) => y(0) - y(d.value));
+  });
 }
 
 // ---------- Load data ----------

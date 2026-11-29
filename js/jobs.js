@@ -53,7 +53,7 @@ function barChart(data) {
     .attr("text-anchor", "end")
     .text("Observed exposure score (0 to 1)");
 
-  svg
+  const bars = svg
     .append("g")
     .selectAll("rect")
     .data(data)
@@ -61,10 +61,20 @@ function barChart(data) {
     .attr("class", "bar mark")
     .attr("x", x(0))
     .attr("y", (d) => y(d.title))
-    .attr("width", (d) => x(d.observed_exposure) - x(0))
+    .attr("width", 0)
     .attr("height", y.bandwidth())
     .attr("rx", 3)
     .call(addHover, (d) => `<strong>${d.title}</strong>Exposure score: ${d.observed_exposure.toFixed(2)}`);
+
+  // Bars grow from the axis, top to bottom
+  whenVisible("#chart-bar", () => {
+    bars
+      .transition()
+      .delay((d, i) => dur(i * 45))
+      .duration(dur(800))
+      .ease(d3.easeCubicOut)
+      .attr("width", (d) => x(d.observed_exposure) - x(0));
+  });
 }
 
 // ---------- 2. 100% stacked bar chart: exposure by country ----------
@@ -115,7 +125,7 @@ function stackedBarChart(data) {
     }))
     .call((g) => g.select(".domain").remove());
 
-  svg
+  const segments = svg
     .append("g")
     .selectAll("g")
     .data(series)
@@ -127,10 +137,22 @@ function stackedBarChart(data) {
     .attr("class", "mark")
     .attr("x", (d) => x(d[0]))
     .attr("y", (d) => y(d.data.country))
-    // 2px gap between segments
-    .attr("width", (d) => Math.max(0, x(d[1]) - x(d[0]) - 2))
+    .attr("width", 0)
     .attr("height", y.bandwidth())
     .call(addHover, (d) => `<strong>${d.data.country} (${d.data.year})</strong>${d.key}: ${pct(d.data[d.key])} of employment`);
+
+  legendHighlight("#legend-exposure", "#chart-stacked .mark", (d) => d.key);
+
+  // Segments fill in from left to right, one exposure level at a time
+  whenVisible("#chart-stacked", () => {
+    segments
+      .transition()
+      .delay((d, i) => dur(EXPOSURE.indexOf(d.key) * 160 + i * 20))
+      .duration(dur(450))
+      .ease(d3.easeCubicOut)
+      // 2px gap between segments
+      .attr("width", (d) => Math.max(0, x(d[1]) - x(d[0]) - 2));
+  });
 }
 
 // ---------- 3. Waffle chart: exposure of women vs men ----------
@@ -168,7 +190,20 @@ function waffleChart(data) {
       .attr("width", size)
       .attr("height", size)
       .attr("rx", 3)
+      .style("opacity", 0)
       .call(addHover, (d) => `<strong>${d.sex}, ${d.country} ${d.year}</strong>${d.category}: ${pct(d.share)}`);
+  });
+
+  legendHighlight("#legend-waffle", "#chart-waffle .mark", (d) => d.category);
+
+  // Squares appear one by one, both grids at the same time
+  whenVisible("#chart-waffle", () => {
+    svg
+      .selectAll("rect.mark")
+      .transition()
+      .delay((d, i) => dur((i % 100) * 12))
+      .duration(dur(300))
+      .style("opacity", 1);
   });
 }
 

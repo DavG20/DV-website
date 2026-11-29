@@ -1,0 +1,17 @@
+/* Jobs page (pages/jobs.html): exposure colors, bar chart, waffle.
+   Load after css/style.css, which holds the shared tokens, layout and chart styles. */
+
+.bar {
+  fill: var(--blue-500);
+}
+
+#chart-waffle svg {
+  min-width: 480px;
+}
+
+.exp-0 { fill: var(--not-exposed); background: var(--not-exposed); }
+.exp-1 { fill: var(--blue-250); background: var(--blue-250); }
+.exp-2 { fill: var(--blue-400); background: var(--blue-400); }
+.exp-3 { fill: var(--blue-500); background: var(--blue-500); }
+.exp-4 { fill: var(--blue-600); background: var(--blue-600); }
+.exp-5 { fill: var(--blue-700); background: var(--blue-700); }
