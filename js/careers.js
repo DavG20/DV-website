@@ -191,6 +191,166 @@ function aiPostingsHeatmap(data) {
   });
 }
 
+
+
+// ---------- 3. Dumbbell plot: change in AI-skill job-posting share ----------
+
+function aiPostingsDumbbell(data) {
+  const controls = {
+    start: d3.select("#dumbbell-start-year"),
+    end: d3.select("#dumbbell-end-year"),
+    sort: d3.select("#dumbbell-sort"),
+    limit: d3.select("#dumbbell-limit"),
+    search: d3.select("#dumbbell-search"),
+    italy: d3.select("#dumbbell-highlight-italy"),
+  };
+  const years = Array.from(new Set(data.map((d) => +d.year))).sort(d3.ascending);
+  if (years.length < 2) return;
+
+  const formatShare = (v) => `${d3.format(".2f")(v)}%`;
+  const formatPP = (v) => `${v > 0 ? "+" : ""}${d3.format(".2f")(v)} pp`;
+  const byCountry = d3.group(data, (d) => d.country);
+
+  // Populate year controls from the years actually present in the CSV.
+  controls.start.selectAll("option").data(years).join("option").attr("value", (d) => d).text((d) => d);
+  controls.end.selectAll("option").data(years).join("option").attr("value", (d) => d).text((d) => d);
+  controls.start.property("value", years[0]);
+  controls.end.property("value", years[years.length - 1]);
+
+  function render() {
+    const startYear = +controls.start.property("value");
+    const endYear = +controls.end.property("value");
+    const sortMode = controls.sort.property("value");
+    const query = controls.search.property("value").trim().toLowerCase();
+    const highlightItaly = controls.italy.property("checked");
+
+    const complete = Array.from(byCountry, ([country, rows]) => {
+      const start = rows.find((d) => +d.year === startYear);
+      const end = rows.find((d) => +d.year === endYear);
+      if (!start || !end) return null;
+      return {
+        country,
+        start: +start.share,
+        end: +end.share,
+        change: +end.share - +start.share,
+        relative: +start.share === 0 ? null : ((+end.share - +start.share) / +start.share) * 100,
+      };
+    }).filter((d) => d && d.country.toLowerCase().includes(query));
+
+    const sorters = {
+      "change-desc": (a, b) => d3.descending(a.change, b.change),
+      "change-asc": (a, b) => d3.ascending(a.change, b.change),
+      "end-desc": (a, b) => d3.descending(a.end, b.end),
+      "start-desc": (a, b) => d3.descending(a.start, b.start),
+      alpha: (a, b) => d3.ascending(a.country, b.country),
+    };
+    complete.sort(sorters[sortMode] || sorters["change-desc"]);
+
+    const limitValue = controls.limit.property("value");
+    const visible = limitValue === "all" ? complete : complete.slice(0, +limitValue);
+    const missingCount = byCountry.size - Array.from(byCountry.values()).filter((rows) =>
+      rows.some((d) => +d.year === startYear) && rows.some((d) => +d.year === endYear),
+    ).length;
+
+    // Insight summaries use every country matching the search, not just the visible top-N rows.
+    const increasing = complete.filter((d) => d.change > 0).length;
+    const strongest = complete.reduce((best, d) => (!best || d.change > best.change ? d : best), null);
+    const highestEnd = complete.reduce((best, d) => (!best || d.end > best.end ? d : best), null);
+    const italy = complete.find((d) => d.country === HIGHLIGHT);
+    const insightItems = [
+      { label: "Countries with an increase", value: `${increasing} / ${complete.length}` },
+      { label: "Largest increase", value: strongest ? `${strongest.country} · ${formatPP(strongest.change)}` : "—" },
+      { label: `Highest share in ${endYear}`, value: highestEnd ? `${highestEnd.country} · ${formatShare(highestEnd.end)}` : "—" },
+      { label: "Italy's change", value: italy ? formatPP(italy.change) : "No data for this period" },
+    ];
+    const insight = d3.select("#dumbbell-insights");
+    insight.selectAll("li").data(insightItems).join("li")
+      .text((d) => `${d.label}: ${d.value}`);
+
+    d3.select("#dumbbell-status").text(
+      `Showing ${visible.length} of ${complete.length} matching countries with data in both selected years. ` +
+      (missingCount ? `${missingCount} countries are excluded because one or both years are missing.` : "All countries have data for both years."),
+    );
+
+    const container = d3.select("#chart-dumbbell");
+    container.selectAll("svg").remove();
+    if (!visible.length) {
+      container.append("p").attr("class", "answer").text("No countries match these filters or have data for both selected years.");
+      return;
+    }
+    container.selectAll(".answer").remove();
+
+    const width = 900;
+    const margin = { top: 24, right: 34, bottom: 58, left: 150 };
+    const rowHeight = 34;
+    const height = margin.top + margin.bottom + visible.length * rowHeight;
+    const maxValue = d3.max(visible, (d) => Math.max(d.start, d.end)) || 1;
+    const x = d3.scaleLinear().domain([0, maxValue * 1.08]).nice().range([margin.left, width - margin.right]);
+    const y = d3.scaleBand().domain(visible.map((d) => d.country)).range([margin.top, height - margin.bottom]).padding(0.35);
+
+    const svg = createSvg("#chart-dumbbell", width, height)
+      .attr("aria-label", `Dumbbell plot comparing AI-related job posting shares in ${startYear} and ${endYear}`);
+
+    svg.append("g").attr("class", "grid")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).ticks(8).tickSize(-(height - margin.top - margin.bottom)).tickFormat(""));
+
+    svg.append("g").attr("class", "axis")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).ticks(8).tickFormat((d) => `${d}%`));
+
+    svg.append("text").attr("class", "axis-label")
+      .attr("x", (margin.left + width - margin.right) / 2).attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .text("Share of all online job postings requiring AI skills (%)");
+
+    svg.append("g").attr("class", "axis")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).tickSize(0).tickPadding(9))
+      .call((g) => g.select(".domain").remove())
+      .call((g) => g.selectAll(".tick").classed("tick-strong", (country) => highlightItaly && country === HIGHLIGHT));
+
+    const rows = svg.append("g").selectAll("g.dumbbell-row").data(visible, (d) => d.country).join("g")
+      .attr("class", (d) => `dumbbell-row${highlightItaly && d.country === HIGHLIGHT ? " is-italy" : ""}`)
+      .attr("transform", (d) => `translate(0,${y(d.country) + y.bandwidth() / 2})`);
+
+    rows.append("line")
+      .attr("x1", (d) => x(d.start)).attr("x2", (d) => x(d.end)).attr("y1", 0).attr("y2", 0)
+      .attr("stroke", "var(--axis)").attr("stroke-width", 2.5).attr("stroke-linecap", "round");
+
+    rows.append("circle").attr("class", "mark heat-4")
+      .attr("cx", (d) => x(d.start)).attr("cy", 0).attr("r", 6)
+      .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
+
+    rows.append("circle").attr("class", (d) => `mark ${highlightItaly && d.country === HIGHLIGHT ? "prep-1" : "prep-0"}`)
+      .attr("cx", (d) => x(d.end)).attr("cy", 0).attr("r", (d) => highlightItaly && d.country === HIGHLIGHT ? 7 : 6)
+      .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
+  }
+
+  controls.start.on("change", () => {
+    if (+controls.start.property("value") >= +controls.end.property("value")) {
+      const next = years.find((year) => year > +controls.start.property("value"));
+      if (next != null) controls.end.property("value", next);
+      else controls.start.property("value", years[years.length - 2]);
+    }
+    render();
+  });
+  controls.end.on("change", () => {
+    if (+controls.end.property("value") <= +controls.start.property("value")) {
+      const previous = years.filter((year) => year < +controls.end.property("value")).pop();
+      if (previous != null) controls.start.property("value", previous);
+      else controls.end.property("value", years[1]);
+    }
+    render();
+  });
+  controls.sort.on("change", render);
+  controls.limit.on("change", render);
+  controls.search.on("input", render);
+  controls.italy.on("change", render);
+  render();
+}
+
+
 // ---------- Load data ----------
 
 const imfRow = (d) => {
@@ -203,8 +363,9 @@ const imfRow = (d) => {
 
 Promise.all([
   has("#chart-preparedness") ? d3.csv(`${DATA_ROOT}/imf_ai_preparedness.csv`, imfRow) : Promise.resolve(null),
-  has("#chart-ai-postings") ? load("owid_ai_job_postings.csv") : Promise.resolve(null),
+  has("#chart-ai-postings") || has("#chart-dumbbell") ? load("owid_ai_job_postings.csv") : Promise.resolve(null),
 ]).then(([imf, aiPostings]) => {
   if (imf) preparednessBarChart(imf);
-  if (aiPostings) aiPostingsHeatmap(aiPostings);
+  if (aiPostings && has("#chart-ai-postings")) aiPostingsHeatmap(aiPostings);
+  if (aiPostings && has("#chart-dumbbell")) aiPostingsDumbbell(aiPostings);
 });
