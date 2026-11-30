@@ -82,6 +82,60 @@
         </p>
         <p class="source">Source: <a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>, based on Lightcast via the AI Index Report (2026). Grey cells: no data for that year.</p>
       </article>
+
+      <article class="chart-block">
+        <h2>How has demand for AI skills changed across countries?</h2>
+        <p>
+          Compare the share of online job postings requiring at least one AI skill between two
+          selected years. Each line connects the starting value to the ending value; longer lines
+          indicate a larger change in percentage points.
+        </p>
+        <div class="dumbbell-controls" aria-label="Dumbbell chart filters">
+          <label>Start year
+            <select id="dumbbell-start-year" aria-label="Start year"></select>
+          </label>
+          <label>End year
+            <select id="dumbbell-end-year" aria-label="End year"></select>
+          </label>
+          <label>Sort countries
+            <select id="dumbbell-sort" aria-label="Sort countries">
+              <option value="change-desc">Largest increase</option>
+              <option value="change-asc">Smallest increase / largest decline</option>
+              <option value="end-desc">Highest ending share</option>
+              <option value="start-desc">Highest starting share</option>
+              <option value="alpha">Country name (A–Z)</option>
+            </select>
+          </label>
+          <label>Show countries
+            <select id="dumbbell-limit" aria-label="Number of countries to show">
+              <option value="5">Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="15" selected>Top 15</option>
+              <option value="all">All countries</option>
+            </select>
+          </label>
+          <label class="dumbbell-search-label">Find a country
+            <input id="dumbbell-search" type="search" placeholder="e.g. Italy" autocomplete="off">
+          </label>
+          <label class="dumbbell-check-label">
+            <input id="dumbbell-highlight-italy" type="checkbox" checked>
+            Highlight Italy
+          </label>
+        </div>
+        <div class="dumbbell-insights" id="dumbbell-insights" aria-live="polite"></div>
+        <p class="dumbbell-status" id="dumbbell-status" aria-live="polite"></p>
+        <ul class="legend dumbbell-legend" id="legend-dumbbell">
+          <li><span class="swatch dumbbell-start-swatch"></span><span>Starting year</span></li>
+          <li><span class="swatch dumbbell-end-swatch"></span><span>Ending year</span></li>
+          <li><span class="swatch dumbbell-italy-swatch"></span><span>Italy</span></li>
+        </ul>
+        <div class="chart" id="chart-dumbbell"></div>
+        <p class="source">
+          Source: <a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>,
+          based on Lightcast via the AI Index Report (2026). Values show the percentage of all online
+          job postings requiring at least one AI skill. Change is expressed in percentage points (pp).
+        </p>
+      </article>
     </section>
 
     <nav class="page-turn" aria-label="Continue exploring">
