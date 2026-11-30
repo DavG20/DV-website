@@ -90,7 +90,7 @@
           selected years. Each line connects the starting value to the ending value; longer lines
           indicate a larger change in percentage points.
         </p>
-        <div class="dumbbell-controls" aria-label="Dumbbell chart filters">
+        <p aria-label="Dumbbell chart filters">
           <label>Start year
             <select id="dumbbell-start-year" aria-label="Start year"></select>
           </label>
@@ -114,20 +114,20 @@
               <option value="all">All countries</option>
             </select>
           </label>
-          <label class="dumbbell-search-label">Find a country
+          <label >Find a country
             <input id="dumbbell-search" type="search" placeholder="e.g. Italy" autocomplete="off">
           </label>
-          <label class="dumbbell-check-label">
+          <label >
             <input id="dumbbell-highlight-italy" type="checkbox" checked>
             Highlight Italy
           </label>
-        </div>
-        <div class="dumbbell-insights" id="dumbbell-insights" aria-live="polite"></div>
-        <p class="dumbbell-status" id="dumbbell-status" aria-live="polite"></p>
-        <ul class="legend dumbbell-legend" id="legend-dumbbell">
-          <li><span class="swatch dumbbell-start-swatch"></span><span>Starting year</span></li>
-          <li><span class="swatch dumbbell-end-swatch"></span><span>Ending year</span></li>
-          <li><span class="swatch dumbbell-italy-swatch"></span><span>Italy</span></li>
+        </p>
+        <ul class="upcoming-list" id="dumbbell-insights" aria-live="polite"></ul>
+        <p class="source" id="dumbbell-status" aria-live="polite"></p>
+        <ul class="legend" id="legend-dumbbell">
+          <li><span class="swatch heat-4"></span><span>Starting year</span></li>
+          <li><span class="swatch prep-0"></span><span>Ending year</span></li>
+          <li><span class="swatch prep-1"></span><span>Italy</span></li>
         </ul>
         <div class="chart" id="chart-dumbbell"></div>
         <p class="source">

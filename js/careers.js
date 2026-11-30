@@ -264,13 +264,8 @@ function aiPostingsDumbbell(data) {
       { label: "Italy's change", value: italy ? formatPP(italy.change) : "No data for this period" },
     ];
     const insight = d3.select("#dumbbell-insights");
-    insight.selectAll("div").data(insightItems).join("div").attr("class", "dumbbell-insight")
-      .each(function (d) {
-        const card = d3.select(this);
-        card.selectAll("span").remove();
-        card.append("span").attr("class", "dumbbell-insight-label").text(d.label);
-        card.append("span").attr("class", "dumbbell-insight-value").text(d.value);
-      });
+    insight.selectAll("li").data(insightItems).join("li")
+      .text((d) => `${d.label}: ${d.value}`);
 
     d3.select("#dumbbell-status").text(
       `Showing ${visible.length} of ${complete.length} matching countries with data in both selected years. ` +
@@ -280,10 +275,10 @@ function aiPostingsDumbbell(data) {
     const container = d3.select("#chart-dumbbell");
     container.selectAll("svg").remove();
     if (!visible.length) {
-      container.append("p").attr("class", "dumbbell-empty").text("No countries match these filters or have data for both selected years.");
+      container.append("p").attr("class", "answer").text("No countries match these filters or have data for both selected years.");
       return;
     }
-    container.selectAll(".dumbbell-empty").remove();
+    container.selectAll(".answer").remove();
 
     const width = 900;
     const margin = { top: 24, right: 34, bottom: 58, left: 150 };
@@ -319,14 +314,15 @@ function aiPostingsDumbbell(data) {
       .attr("class", (d) => `dumbbell-row${highlightItaly && d.country === HIGHLIGHT ? " is-italy" : ""}`)
       .attr("transform", (d) => `translate(0,${y(d.country) + y.bandwidth() / 2})`);
 
-    rows.append("line").attr("class", "dumbbell-connector")
-      .attr("x1", (d) => x(d.start)).attr("x2", (d) => x(d.end)).attr("y1", 0).attr("y2", 0);
+    rows.append("line")
+      .attr("x1", (d) => x(d.start)).attr("x2", (d) => x(d.end)).attr("y1", 0).attr("y2", 0)
+      .attr("stroke", "var(--axis)").attr("stroke-width", 2.5).attr("stroke-linecap", "round");
 
-    rows.append("circle").attr("class", "mark dumbbell-start")
+    rows.append("circle").attr("class", "mark heat-4")
       .attr("cx", (d) => x(d.start)).attr("cy", 0).attr("r", 6)
       .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
 
-    rows.append("circle").attr("class", (d) => `mark dumbbell-end${highlightItaly && d.country === HIGHLIGHT ? " dumbbell-italy" : ""}`)
+    rows.append("circle").attr("class", (d) => `mark ${highlightItaly && d.country === HIGHLIGHT ? "prep-1" : "prep-0"}`)
       .attr("cx", (d) => x(d.end)).attr("cy", 0).attr("r", (d) => highlightItaly && d.country === HIGHLIGHT ? 7 : 6)
       .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
   }
