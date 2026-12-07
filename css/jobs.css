@@ -15,3 +15,106 @@
 .exp-3 { fill: var(--blue-500); background: var(--blue-500); }
 .exp-4 { fill: var(--blue-600); background: var(--blue-600); }
 .exp-5 { fill: var(--blue-700); background: var(--blue-700); }
+
+/* ---------- Jobs under pressure: line, scatter, ridgeline ---------- */
+
+.section-intro {
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--blue-600);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(110deg, var(--blue-100), rgba(255, 252, 248, 0.55));
+  color: var(--text);
+}
+
+.section-subtitle {
+  margin: -0.25rem 0 0.75rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+.adoption-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity 0.15s, stroke-width 0.15s;
+}
+
+.line-other { stroke: var(--blue-200); }
+.line-eu { stroke: var(--unige-blue); stroke-width: 4; }
+.line-it { stroke: var(--accent); stroke-width: 3; }
+.adoption-line.is-dim { opacity: 0.25; }
+.adoption-line.is-hover { stroke: var(--blue-600); stroke-width: 3.5; opacity: 1; }
+.line-eu.is-hover { stroke: var(--unige-blue); }
+.line-it.is-hover { stroke: var(--accent); }
+
+.line-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  pointer-events: stroke;
+}
+
+.line-label {
+  fill: var(--text-secondary);
+  font-size: 12px;
+}
+
+.line-label.line-eu { fill: var(--unige-blue); font-weight: 600; stroke: none; }
+.line-label.line-it { fill: var(--accent); font-weight: 600; stroke: none; }
+
+.swatch.line-eu { background: var(--unige-blue); }
+.swatch.line-it { background: var(--accent); }
+.swatch.line-other { background: var(--blue-200); }
+
+.fam-0 { fill: var(--blue-600); background: var(--blue-600); }
+.fam-1 { fill: var(--accent); background: var(--accent); }
+.fam-2 { fill: var(--auto-300); background: var(--auto-300); }
+
+.scatter-dot { fill-opacity: 0.6; }
+
+.pressure-zone { fill: var(--auto-200); opacity: 0.3; }
+.diagonal { stroke: var(--text-secondary); stroke-dasharray: 4 4; }
+
+.zone-label {
+  fill: var(--text-secondary);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.ridge-area {
+  fill: var(--blue-400);
+  fill-opacity: 0.8;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.ridge-0 { fill: var(--blue-200); }
+.ridge-1 { fill: var(--blue-250); }
+.ridge-2 { fill: var(--blue-300); }
+.ridge-3 { fill: var(--blue-400); }
+.ridge-4 { fill: var(--blue-450); }
+.ridge-5 { fill: var(--blue-500); }
+.ridge-6 { fill: var(--blue-600); }
+.ridge-7 { fill: var(--blue-700); }
+
+.ridge-base { stroke: var(--axis); }
+
+.ridge-year {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 14px;
+}
+
+.ridge-median { stroke: var(--auto-400); stroke-width: 3; }
+
+.rug { stroke: var(--text); stroke-width: 1.5; }
+.ridge-overlay .ridge-base { stroke: var(--text-secondary); }
+.rug-it { stroke: var(--accent); stroke-width: 3; }
+
+
+
+.swatch.median-swatch { background: var(--auto-400); height: 3px; }
+.swatch.rug-swatch { background: var(--text-secondary); width: 2px; }
+.swatch.rug-it-swatch { background: var(--accent); width: 3px; }
