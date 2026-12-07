@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css?v=3">
-  <link rel="stylesheet" href="../css/tasks.css?v=3">
+  <link rel="stylesheet" href="../css/tasks.css?v=6">
 </head>
 <body id="top" class="page-inner" data-data-root="../data">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -63,21 +63,23 @@
       <article class="chart-block">
         <h2>Does AI do the task, or help a person do it?</h2>
         <p>
-          Every conversation is sorted into one collaboration pattern. In <em>automation</em> patterns
-          (orange) AI completes the task itself; in <em>augmentation</em> patterns (blue) the person
-          stays in the loop and works with AI. The two pies compare people chatting with the AI assistant Claude
-          on Claude.ai (the "chat app") with businesses calling it from their own software through the API.
+          Researchers at Stanford asked 1,500 U.S. workers in 104 occupations how much human involvement they
+          want when an AI agent works on each of their tasks, and asked AI experts how much involvement the
+          same tasks need with today's technology. Both use a five-level Human Agency Scale, from H1 (the AI
+          does the task alone) to H5 (a person must stay involved throughout). Each pie shows how the 844 tasks
+          split by their most common rating. We count H1 and H2 as <em>automation</em> (orange): AI does the
+          task. H3 to H5 are <em>augmentation</em> (blue): the person stays in the loop.
         </p>
         <ul class="legend" id="legend-pie"></ul>
         <div class="chart" id="chart-pie"></div>
         <p class="answer">
-          It depends on who is using it. In the chat app the split is almost even: about 47% of
-          conversations are automation and 50% augmentation, with task iteration (30%) nearly as common
-          as simply handing over the task (31%). Through the API, where AI is built into business
-          software, 89% is automation and 83% is plain directive use. When AI runs inside a company's
-          systems it mostly replaces the task step; when a person sits at the keyboard it mostly assists.
+          Workers are split almost in half. They would hand about 50% of their tasks to AI, but for the other
+          half they want to stay involved, most often as an equal partner (H3, 34% of tasks). AI experts think more can be handed over: 62% of tasks could be done by AI with little
+          or no human input, and they rate twice as many tasks as fully automatable as workers want (27% against
+          12%). So technology is ready to take on more than workers want to give it. Almost nobody, on either
+          side, thinks tasks need a person in charge all the time (H5).
         </p>
-        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, global conversations, May 2026.</p>
+        <p class="source">Source: <a href="https://github.com/SALT-NLP/workbank">WORKBank</a>, Shao, Zope, Jiang, Pei, Nguyen, Brynjolfsson and Yang, <a href="https://arxiv.org/abs/2506.06576">"Future of Work with AI Agents: Auditing Automation and Augmentation Potential across the U.S. Workforce"</a>, Stanford University (2025); survey January to May 2025. Task counts by dominant rating from the authors' Human Agency Scale analysis. Grouping H1–H2 as automation is our own.</p>
       </article>
 
       <article class="chart-block">
@@ -101,21 +103,27 @@
       </article>
 
       <article class="chart-block">
-        <h2>Which occupations see the most automation?</h2>
+        <h2>Which occupations have the most tasks AI could take on?</h2>
         <p>
-          For each occupation group, the two dots show the share of AI use that is automation
-          in the chat app and through the API. The longer the bar, the bigger the gap.
+          A second, independent dataset: researchers at OpenAI and the University of Pennsylvania went through
+          the tasks of 923 U.S. occupations in the O*NET database and rated whether a large language model
+          could cut the time a task takes by at least half. Each dot is one occupation, placed by the share of
+          its tasks that are exposed. The violin shape shows where the occupations of a group bunch up, and
+          the orange line marks the group's median. Groups are sorted from most to least exposed.
         </p>
-        <ul class="legend" id="legend-dumbbell-auto"></ul>
-        <div class="chart" id="chart-dumbbell-auto"></div>
+        <ul class="legend" id="legend-violin"></ul>
+        <div class="chart" id="chart-violin"></div>
         <p class="answer">
-          Through the API, every occupation group is automated at least 84% of the time. In the chat app the
-          picture is more varied. Protective service (74%), installation and repair (69%) and computer
-          and mathematical tasks (64%) are mostly handed over, while legal (35%) and arts, design and
-          media tasks (36%) are mostly done with a person in the loop. The gap is widest for creative and
-          legal work, where people chatting keep control, but automated systems do not.
+          Exposure follows the line between desk work and hands-on work. Computer and mathematical occupations
+          have a median of 60% of their tasks exposed, followed by sales, business and finance, and office and
+          administrative support (about 50%). At the other end, construction (3%), cleaning and maintenance (6%),
+          farming and production (7%) and repair work (8%) have almost no exposed tasks. The violins also show
+          that the group is not the whole story: in arts, design and media, occupations range from 0% to 84%,
+          with writers and translators among the most exposed jobs of all. About one occupation in five has
+          at least half of its tasks exposed. Exposure means AI could help with a task, not that the job will
+          disappear, which matches the chat data above where most use is still augmentation.
         </p>
-        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, May 2026, tasks grouped by <a href="https://www.bls.gov/soc/2018/major_groups.htm">SOC major occupation group</a>. Groups under 0.3% of chat use are left out.</p>
+        <p class="source">Source: <a href="https://github.com/openai/GPTs-are-GPTs">Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs: Labor market impact potential of LLMs"</a>, <em>Science</em> 384 (2024), occupation-level data (MIT license); human-rated exposure, E1 + ½ E2. Occupations follow <a href="https://www.onetcenter.org/database.html">O*NET</a>, grouped by <a href="https://www.bls.gov/soc/2018/major_groups.htm">SOC major occupation group</a>.</p>
       </article>
 
       <article class="chart-block">
@@ -169,6 +177,6 @@
 
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="../js/tasks.js?v=3"></script>
+  <script src="../js/tasks.js?v=6"></script>
 </body>
 </html>
