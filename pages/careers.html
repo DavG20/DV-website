@@ -138,6 +138,73 @@
       </article>
     </section>
 
+    <section class="content-panel" aria-labelledby="career-time-distribution-title">
+      <h2 id="career-time-distribution-title">How is demand for AI skills changing over time and across countries?</h2>
+      <p>
+        The following views explore how the share of online job postings requiring at least one AI skill
+        has evolved over time and how that share is distributed across countries. The dataset covers
+        22 countries from 2018 to 2025; 18 countries are available in 2018–2019 and 22 from 2020 onward.
+        Missing observations are left out rather than treated as zero.
+      </p>
+
+      <article class="chart-block">
+        <h2>How has demand for AI skills changed over time?</h2>
+        <p>
+          Follow the share of job postings requiring AI skills across selected country groups. Choose
+          an Italy-focused European comparison, countries with the highest 2025 shares, or all available
+          countries to explore different patterns.
+        </p>
+        <p>
+          <label for="ai-trend-country-group">Compare countries</label>
+          <select id="ai-trend-country-group">
+            <option value="europe">Italy and European peers</option>
+            <option value="leaders">High-demand markets in 2025</option>
+            <option value="all">All available countries</option>
+          </select>
+        </p>
+        <ul class="legend" id="legend-ai-trend"></ul>
+        <div class="chart" id="chart-ai-trend"></div>
+        <p class="answer" id="ai-trend-insight" aria-live="polite"></p>
+      </article>
+
+      <article class="chart-block">
+        <h2>How is demand for AI skills distributed across countries each year?</h2>
+        <p>
+          Each box summarizes the country-level shares in one year. The line inside the box is the
+          median, the box covers the middle 50% of countries (the interquartile range), and points
+          beyond the whiskers identify values outside 1.5 times the interquartile range.
+        </p>
+        <div class="chart" id="chart-ai-boxplot"></div>
+        <p class="answer" id="ai-boxplot-insight" aria-live="polite"></p>
+      </article>
+
+      <article class="chart-block">
+        <h2>Where does each country sit within the yearly distribution?</h2>
+        <p>
+          Each dot represents one country in one year. The small horizontal jitter separates nearby
+          observations; it does not represent an additional data value. Select a year to inspect its
+          country-level spread, or show the full period.
+        </p>
+        <p>
+          <label for="ai-jitter-year">Show year</label>
+          <select id="ai-jitter-year">
+            <option value="all">All years</option>
+          </select>
+        </p>
+        <ul class="legend">
+          <li><span class="swatch prep-0"></span><span>Italy</span></li>
+          <li><span class="swatch heat-4"></span><span>Other countries</span></li>
+        </ul>
+        <div class="chart" id="chart-ai-jitter"></div>
+        <p class="answer" id="ai-jitter-insight" aria-live="polite"></p>
+      </article>
+
+      <p class="source">
+        Source for all three charts: <a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>,
+        based on Lightcast via the AI Index Report (2026). Values are percentages of all online job postings.
+      </p>
+    </section>
+
     <nav class="page-turn" aria-label="Continue exploring">
       <a class="page-turn-prev" href="adoption.html">
         <span>Previous</span>
