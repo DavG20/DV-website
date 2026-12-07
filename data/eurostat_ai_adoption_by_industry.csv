@@ -1,0 +1,49 @@
+industry,year,value
+Accommodation and food,2021,3.27
+Accommodation and food,2023,3.81
+Accommodation and food,2024,6.09
+Accommodation and food,2025,11.98
+Administrative and support services,2021,7.19
+Administrative and support services,2023,8.33
+Administrative and support services,2024,14.33
+Administrative and support services,2025,19.86
+All industries,2021,7.65
+All industries,2023,8.06
+All industries,2024,13.48
+All industries,2025,19.95
+Construction,2021,4.62
+Construction,2023,3.2
+Construction,2024,6.09
+Construction,2025,10.79
+Electricity and gas,2021,17.66
+Electricity and gas,2023,18.43
+Electricity and gas,2024,25.68
+Electricity and gas,2025,33.57
+Information and communication,2021,25.37
+Information and communication,2023,29.53
+Information and communication,2024,48.72
+Information and communication,2025,62.52
+Manufacturing,2021,6.93
+Manufacturing,2023,6.79
+Manufacturing,2024,10.57
+Manufacturing,2025,17.27
+"Professional, scientific and technical",2021,17.39
+"Professional, scientific and technical",2023,18.66
+"Professional, scientific and technical",2024,30.53
+"Professional, scientific and technical",2025,40.43
+Real estate,2021,7.11
+Real estate,2023,8.5
+Real estate,2024,15.45
+Real estate,2025,24.76
+Transport and storage,2021,5.22
+Transport and storage,2023,5.26
+Transport and storage,2024,8.13
+Transport and storage,2025,11.15
+Water supply and waste,2021,6.11
+Water supply and waste,2023,5.65
+Water supply and waste,2024,8.38
+Water supply and waste,2025,13.12
+Wholesale and retail trade,2021,6.18
+Wholesale and retail trade,2023,6.74
+Wholesale and retail trade,2024,12.11
+Wholesale and retail trade,2025,18.62

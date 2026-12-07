@@ -8,3 +8,142 @@
 .size-0 { fill: var(--blue-250); background: var(--blue-250); }
 .size-1 { fill: var(--blue-500); background: var(--blue-500); }
 .size-2 { fill: var(--blue-700); background: var(--blue-700); }
+
+/* ---------- Section 2: time and distribution ---------- */
+
+.section-subtitle {
+  margin: -0.25rem 0 0.75rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+.section-intro {
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--blue-600);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(110deg, var(--blue-100), rgba(255, 252, 248, 0.55));
+  color: var(--text);
+}
+
+/* Line chart: one line per industry */
+.ind-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ind-other .ind-line { stroke: var(--blue-250); }
+.ind-other .ind-dot { fill: var(--blue-250); }
+.ind-top .ind-line { stroke: var(--accent); stroke-width: 3; }
+.ind-top .ind-dot { fill: var(--accent); }
+.ind-all .ind-line { stroke: var(--unige-blue); stroke-width: 4; }
+.ind-all .ind-dot { fill: var(--unige-blue); }
+
+.ind-dot {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.ind-label {
+  fill: var(--text-secondary);
+  font-size: 12px;
+}
+
+.ind-all .ind-label { fill: var(--unige-blue); font-weight: 600; }
+.ind-top .ind-label { fill: var(--accent); font-weight: 600; }
+
+.ind-group { transition: opacity 0.15s; }
+.ind-group.is-dim { opacity: 0.2; }
+.ind-other.is-hover .ind-line { stroke: var(--blue-600); stroke-width: 3; }
+.ind-other.is-hover .ind-dot { fill: var(--blue-600); }
+
+.line-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+}
+
+.swatch.ind-all-swatch { background: var(--unige-blue); height: 4px; }
+.swatch.ind-top-swatch { background: var(--accent); height: 3px; }
+.swatch.ind-other-swatch { background: var(--blue-250); height: 2px; }
+.swatch.ind-gap-swatch {
+  height: 0;
+  border-top: 2px dashed var(--text-secondary);
+  border-radius: 0;
+}
+
+/* Box plot with jitter */
+.box-body {
+  fill-opacity: 0.35;
+  stroke: var(--blue-700);
+  stroke-width: 1.5;
+}
+
+.box-whisker {
+  stroke: var(--blue-700);
+  stroke-width: 1.5;
+}
+
+.box-median {
+  stroke: var(--auto-400);
+  stroke-width: 3;
+}
+
+.jitter-dot {
+  fill: var(--blue-700);
+  fill-opacity: 0.75;
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.jitter-it {
+  fill: var(--accent);
+  fill-opacity: 1;
+  stroke-width: 1.5;
+}
+
+.jitter-label {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.swatch.dot-swatch { background: var(--blue-700); border-radius: 50%; }
+.swatch.dot-it-swatch { background: var(--accent); border-radius: 50%; }
+.swatch.box-swatch { background: var(--blue-200); border: 1.5px solid var(--blue-700); }
+
+/* Ridgeline */
+.ridge-area {
+  fill-opacity: 0.85;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.ridge-0 { fill: var(--blue-200); }
+.ridge-1 { fill: var(--blue-300); }
+.ridge-2 { fill: var(--blue-450); }
+.ridge-3 { fill: var(--blue-600); }
+
+.ridge.is-dim .ridge-area { opacity: 0.25; }
+
+.ridge-base { stroke: var(--axis); }
+
+.ridge-year {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.ridge-median { stroke: var(--auto-400); stroke-width: 3; }
+.rug { stroke: var(--text); stroke-width: 1.5; }
+.rug-it { stroke: var(--accent); stroke-width: 3; }
+
+.swatch.median-swatch { background: var(--auto-400); height: 3px; }
+.swatch.rug-swatch { background: var(--text-secondary); width: 2px; }
+.swatch.rug-it-swatch { background: var(--accent); width: 3px; }
