@@ -1,6 +1,8 @@
 // Charts for pages/tasks.html. Marks get class names from css/style.css and the same colors inline,
 // so the charts stay colored even if the browser serves an old cached stylesheet.
-// Data: Anthropic Economic Index, June 2026 release (global figures for May 2026).
+// Data: WORKBank (Shao et al., 2025) for the pie charts, Anthropic Economic Index June 2026 release for the
+// activity and time charts, and for the violin plot
+// Eloundou et al. (2024), "GPTs are GPTs", Science (occupation-level exposure to language models).
 
 (() => {
   const DATA_ROOT = document.body.dataset.dataRoot || "../data";
@@ -8,14 +10,14 @@
   const pct = (v) => `${d3.format(".1f")(v)}%`;
   const has = (selector) => Boolean(document.querySelector(selector));
 
-  const PATTERNS = ["Directive", "Feedback loop", "Task iteration", "Learning", "Validation", "None"];
+  // Human Agency Scale levels from WORKBank (Shao et al., 2025). H1–H2: AI does the task; H3–H5: a person stays involved.
+  const PATTERNS = ["AI works alone", "AI with a little human input", "Equal partnership", "AI needs human input", "Human stays in charge"];
   const PATTERN_TEXT = {
-    Directive: "The person hands over the task and Claude completes it in one go.",
-    "Feedback loop": "Claude completes the task, guided only by feedback such as error messages.",
-    "Task iteration": "The person and Claude refine the work together over several turns.",
-    Learning: "The person uses Claude to understand something, not to get it done.",
-    Validation: "The person asks Claude to check work they did themselves.",
-    None: "No clear collaboration pattern.",
+    "AI works alone": "H1: the AI agent handles the task entirely on its own.",
+    "AI with a little human input": "H2: the AI agent needs only minimal human input to do the task well.",
+    "Equal partnership": "H3: the AI agent and the person work together as equal partners.",
+    "AI needs human input": "H4: the AI agent needs human input to complete the task.",
+    "Human stays in charge": "H5: the AI agent cannot work without continuous human involvement.",
   };
   // Automation share bins for the circle packing (below 50% = mostly augmentation)
   const AUTO_BINS = [30, 40, 50, 60, 70];
@@ -28,7 +30,7 @@
     grey: "#d6d6d6", seafoam: "#2a9d8f", accent: "#0a7c74", slate: "#7d8996",
     surface: "#fffcf8", sand: "#e8edf5", border: "#cfd8e4", axis: "#c2c2c2", text: "#182230", unige: "#012578",
   };
-  const PAT_COLORS = [C.auto700, C.auto300, C.blue700, C.blue500, C.blue250, C.grey];
+  const PAT_COLORS = [C.auto700, C.auto300, C.blue700, C.blue500, C.blue250];
   const AUTO_COLORS = [C.blue600, C.blue400, C.blue200, C.auto200, C.auto400, C.auto700];
   const DOT_COLORS = { "dot-chat": C.seafoam, "dot-api": C.blue700, "dot-with": C.accent, "dot-without": C.slate };
 
@@ -141,17 +143,17 @@
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   }
 
-  // ---------- 1. Pie charts: collaboration patterns, Claude.ai vs API ----------
+  // ---------- 1. Pie charts: Human Agency Scale, what workers want vs what AI experts say is possible ----------
 
   function pieCharts(data) {
     const platforms = [
-      { key: "Claude.ai", title: "Claude.ai (people chatting)" },
-      { key: "API", title: "API (businesses' own software)" },
+      { key: "Workers", title: "What workers want" },
+      { key: "Experts", title: "What AI experts say is possible today" },
     ];
     const radius = 140;
     const cell = 480;
     const top = 50;
-    const padX = 50;
+    const padX = 120;
     const width = cell * platforms.length + padX * 2;
     const height = top + radius * 2 + 30;
 
@@ -161,7 +163,7 @@
       "#chart-pie",
       width,
       height,
-      "Two pie charts comparing how conversations split across collaboration patterns on Claude.ai and the API"
+      "Two pie charts comparing the level of human involvement workers want for their tasks with the level AI experts judge technically possible"
     );
     const pie = d3.pie().sort(null).value((d) => d.share);
     const arc = d3.arc().innerRadius(radius * 0.52).outerRadius(radius).padAngle(0.006);
@@ -193,8 +195,8 @@
         .call(
           addHover,
           (d) =>
-            `<strong>${d.data.pattern} · ${p.key}</strong>${pct(d.data.share)} of conversations<br>` +
-            `<span class="tooltip-note">${d.data.mode === "None" ? "" : `${d.data.mode}. `}${PATTERN_TEXT[d.data.pattern]}</span>`
+            `<strong>${d.data.level} · ${d.data.pattern}</strong>${p.title}: ${pct(d.data.share)} of tasks (${d.data.tasks} of 844)<br>` +
+            `<span class="tooltip-note">${PATTERN_TEXT[d.data.pattern]}</span>`
         );
 
       // Hovered slice pops out, the others fade
@@ -226,7 +228,7 @@
         .attr("font-size", 12)
         .attr("font-weight", 600)
         .attr("fill", C.text)
-        .text("automation");
+        .text("AI does the task");
 
       // Direct labels: inside the slices big enough to hold them
       g.selectAll("text.slice-label")
@@ -296,7 +298,7 @@
         .attr("x", padX + pi * cell + cell / 2)
         .attr("y", height - 6)
         .attr("text-anchor", "middle")
-        .text(`Automation patterns: ${pct(automation)}`);
+        .text(`AI does the task (H1–H2): ${pct(automation)} of tasks`);
     });
   }
 
@@ -446,7 +448,202 @@
     });
   }
 
-  // ---------- 3 & 4. Dumbbell plots ----------
+  // ---------- 3. Violin plot with jittered dots: GPT exposure of occupations, by occupation group ----------
+  // Data: Eloundou, Manning, Mishkin & Rock (2024), "GPTs are GPTs", Science. One row per O*NET occupation.
+  // exposure_human = share of an occupation's tasks that a language model could speed up by at least half
+  // (E1 + 0.5 × E2, rated by human annotators).
+
+  function exposureViolin(data) {
+    const groups = d3
+      .groups(data, (d) => d.occupation_group)
+      .map(([name, rows]) => {
+        const values = rows.map((d) => d.exposure_human).sort(d3.ascending);
+        return {
+          name,
+          rows,
+          values,
+          median: d3.quantile(values, 0.5),
+          q1: d3.quantile(values, 0.25),
+          q3: d3.quantile(values, 0.75),
+        };
+      })
+      .sort((a, b) => d3.descending(a.median, b.median));
+
+    const LEGEND = ["One occupation", "Spread of occupations (violin)", "Median of the group"];
+    const LEGEND_COLORS = [C.blue600, C.blue200, C.auto700];
+    legend("#legend-violin", LEGEND, (d, i) => ["violin-dot-key", "violin-area-key", "violin-median-key"][i], (d, i) => LEGEND_COLORS[i]);
+    d3.select("#legend-violin .swatch").style("border-radius", "50%");
+
+    const width = 900;
+    const rowH = 34;
+    const margin = { top: 10, right: 30, bottom: 48, left: 330 };
+    const height = margin.top + margin.bottom + groups.length * rowH;
+
+    const svg = createSvg(
+      "#chart-violin",
+      width,
+      height,
+      "Violin plot with one dot per occupation, showing how exposed the occupations in each occupation group are to language models"
+    );
+    const x = d3.scaleLinear().domain([0, 0.9]).range([margin.left, width - margin.right]);
+    const y = d3
+      .scaleBand()
+      .domain(groups.map((g) => g.name))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.06);
+
+    svg
+      .append("g")
+      .attr("class", "grid")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).ticks(9).tickSize(-(height - margin.top - margin.bottom)).tickFormat(""))
+      .call((g) => g.selectAll("line").attr("stroke", "#e7e7e7"))
+      .call((g) => g.select(".domain").remove());
+
+    svg
+      .append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).ticks(9).tickFormat((d) => `${Math.round(d * 100)}%`));
+
+    svg
+      .append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).tickSize(0).tickPadding(10).tickFormat((d) => truncate(d, 46)))
+      .call((g) => g.select(".domain").remove());
+
+    svg
+      .append("text")
+      .attr("class", "axis-label")
+      .attr("x", width - margin.right)
+      .attr("y", height - 6)
+      .attr("text-anchor", "end")
+      .text("Share of an occupation's tasks exposed to language models");
+
+    // Kernel density estimate (Epanechnikov kernel) on a fixed grid, one per group
+    const grid = d3.range(0, 0.9001, 0.01);
+    const bw = 0.06;
+    const kernel = (u) => (Math.abs(u) <= 1 ? 0.75 * (1 - u * u) : 0);
+    groups.forEach((g) => {
+      const lo = g.values[0];
+      const hi = g.values[g.values.length - 1];
+      g.density = grid
+        .filter((t) => t >= lo - 0.02 && t <= hi + 0.02)
+        .map((t) => [t, d3.mean(g.values, (v) => kernel((t - v) / bw)) / bw]);
+    });
+    const maxDensity = d3.max(groups, (g) => d3.max(g.density, (d) => d[1]));
+    const half = y.bandwidth() / 2;
+    const w = d3.scaleLinear().domain([0, maxDensity]).range([0, half]);
+    const areaAt = (k) =>
+      d3
+        .area()
+        .curve(d3.curveCatmullRom)
+        .x((d) => x(d[0]))
+        .y0((d) => -w(d[1]) * k)
+        .y1((d) => w(d[1]) * k);
+
+    const row = svg
+      .append("g")
+      .selectAll("g")
+      .data(groups)
+      .join("g")
+      .attr("class", "violin-row")
+      .attr("transform", (g) => `translate(0,${y(g.name) + half})`);
+
+    const violins = row
+      .append("path")
+      .attr("class", "mark violin-area")
+      .attr("d", (g) => areaAt(0)(g.density))
+      .attr("fill", C.blue200)
+      .attr("fill-opacity", 0.55)
+      .attr("stroke", C.blue400)
+      .attr("stroke-width", 1)
+      .call(
+        addHover,
+        (g) =>
+          `<strong>${g.name}</strong>${g.values.length} occupations<br>Median exposure: ${pct(g.median * 100)}<br>` +
+          `Middle half: ${pct(g.q1 * 100)} to ${pct(g.q3 * 100)}<br>` +
+          `<span class="tooltip-note">Range: ${pct(g.values[0] * 100)} to ${pct(g.values[g.values.length - 1] * 100)}</span>`
+      );
+
+    // One dot per occupation, jittered up and down inside its row (fixed seed, so it looks the same every time)
+    const jitter = d3.randomUniform.source(d3.randomLcg(0.42))(-1, 1);
+    const dots = row
+      .selectAll("circle")
+      .data((g) => g.rows.map((d) => ({ d, g, jy: jitter() * half * 0.55 })))
+      .join("circle")
+      .attr("class", "mark violin-dot")
+      .attr("cx", (o) => x(o.d.exposure_human))
+      .attr("cy", (o) => o.jy)
+      .attr("r", 0)
+      .attr("fill", C.blue600)
+      .attr("fill-opacity", 0.6)
+      .attr("stroke", C.surface)
+      .attr("stroke-width", 0.6)
+      .call(
+        addHover,
+        (o) =>
+          `<strong>${o.d.occupation}</strong>Group: ${o.g.name}<br>` +
+          `Tasks exposed (human raters): ${pct(o.d.exposure_human * 100)}<br>` +
+          `<span class="tooltip-note">Tasks exposed (GPT-4 raters): ${pct(o.d.exposure_gpt4 * 100)}</span>`
+      );
+    dots
+      .on("mouseenter.grow", function () {
+        d3.select(this).raise().transition("grow").duration(150).attr("r", 5.5).attr("fill-opacity", 1);
+      })
+      .on("mouseleave.grow", function () {
+        d3.select(this).transition("grow").duration(150).attr("r", 2.6).attr("fill-opacity", 0.6);
+      });
+
+    const medians = row
+      .append("line")
+      .attr("class", "violin-median")
+      .attr("x1", (g) => x(g.median))
+      .attr("x2", (g) => x(g.median))
+      .attr("y1", -half * 0.85)
+      .attr("y2", half * 0.85)
+      .attr("stroke", C.auto700)
+      .attr("stroke-width", 3)
+      .attr("stroke-linecap", "round")
+      .attr("pointer-events", "none")
+      .style("opacity", 0);
+
+    const medianLabels = row
+      .append("text")
+      .attr("class", "violin-median-label")
+      .attr("x", (g) => x(g.values[g.values.length - 1]) + 10)
+      .attr("dy", "0.35em")
+      .attr("font-size", 11)
+      .attr("font-weight", 700)
+      .attr("fill", C.auto700)
+      .attr("pointer-events", "none")
+      .text((g) => `${Math.round(g.median * 100)}%`)
+      .style("opacity", 0);
+
+    whenVisible("#chart-violin", () => {
+      violins
+        .transition()
+        .delay((g, i) => dur(i * 40))
+        .duration(dur(800))
+        .ease(d3.easeCubicOut)
+        .attr("d", (g) => areaAt(1)(g.density));
+      dots
+        .transition()
+        .delay((o) => dur(500 + groups.indexOf(o.g) * 40 + Math.random() * 300))
+        .duration(dur(400))
+        .attr("r", 2.6);
+      medians.transition().delay((g, i) => dur(900 + i * 40)).duration(dur(400)).style("opacity", 1);
+      medianLabels.transition().delay((g, i) => dur(1000 + i * 40)).duration(dur(400)).style("opacity", 1);
+    });
+
+    // Hovering a row fades the others
+    row
+      .on("mouseenter.focus", (event, g) => row.transition("focus").duration(150).attr("opacity", (r) => (r === g ? 1 : 0.35)))
+      .on("mouseleave.focus", () => row.transition("focus").duration(150).attr("opacity", 1));
+  }
+
+  // ---------- 4. Dumbbell plot ----------
 
   function dumbbell(container, rows, opts) {
     legend(opts.legend, opts.labels, (d, i) => opts.dotClass[i], (d, i) => DOT_COLORS[opts.dotClass[i]]);
@@ -563,29 +760,6 @@
       .on("mouseleave.focus", () => row.transition("focus").duration(150).attr("opacity", 1));
   }
 
-  function automationDumbbell(data) {
-    const rows = data
-      .filter((d) => d.claude_ai_share >= 0.3)
-      .sort((a, b) => d3.descending(a.claude_ai_automation, b.claude_ai_automation));
-    dumbbell("#chart-dumbbell-auto", rows, {
-      legend: "#legend-dumbbell-auto",
-      labels: ["Claude.ai (people chatting)", "API (businesses' own software)"],
-      dotClass: ["dot-chat", "dot-api"],
-      a: (d) => d.claude_ai_automation,
-      b: (d) => d.api_automation,
-      domain: [0, 100],
-      ticks: 10,
-      tickFormat: (d) => `${d}%`,
-      valueFormat: (v) => `${Math.round(v)}%`,
-      axisLabel: "Share of conversations that are automation (rest is augmentation)",
-      ariaLabel: "Dumbbell plot of the automation share of AI use by occupation group, Claude.ai compared with the API",
-      tooltip: (d) =>
-        `<strong>${d.occupation_group}</strong>Automation in the chat app: ${pct(d.claude_ai_automation)}<br>` +
-        `Automation via the API: ${pct(d.api_automation)}<br>` +
-        `<span class="tooltip-note">${pct(d.claude_ai_share)} of chat and ${pct(d.api_share)} of API task use</span>`,
-    });
-  }
-
   function timeDumbbell(data) {
     const rows = data
       .filter((d) => d.claude_ai_share >= 0.3)
@@ -624,13 +798,14 @@
   if (has("#stat-row")) whenVisible("#stat-row", statTiles);
 
   Promise.all([
-    load("tasks_collaboration_patterns.csv"),
+    load("workbank_human_agency_scale.csv").then((rows) => rows.map((d) => ({ ...d, platform: d.rater, pattern: d.label }))),
     load("tasks_work_activities.csv"),
     load("tasks_by_occupation_group.csv"),
-  ]).then(([patterns, activities, occupations]) => {
+    load("occupation_gpt_exposure.csv"),
+  ]).then(([patterns, activities, occupations, exposure]) => {
     if (has("#chart-pie")) pieCharts(patterns);
     if (has("#chart-pack")) circlePacking(activities);
-    if (has("#chart-dumbbell-auto")) automationDumbbell(occupations);
+    if (has("#chart-violin")) exposureViolin(exposure);
     if (has("#chart-dumbbell-time")) timeDumbbell(occupations);
   });
 })();

@@ -1,0 +1,11 @@
+rater,level,label,description,mode,tasks,share
+Workers,H1,AI works alone,AI agent handles the task entirely on its own,Automation,103,12.2
+Workers,H2,AI with a little human input,AI agent needs minimal human input to perform well,Automation,317,37.56
+Workers,H3,Equal partnership,AI agent and human work together as equals,Augmentation,287,34.0
+Workers,H4,AI needs human input,AI agent needs human input to complete the task,Augmentation,113,13.39
+Workers,H5,Human stays in charge,AI agent cannot work without continuous human involvement,Augmentation,24,2.84
+Experts,H1,AI works alone,AI agent handles the task entirely on its own,Automation,225,26.66
+Experts,H2,AI with a little human input,AI agent needs minimal human input to perform well,Automation,296,35.07
+Experts,H3,Equal partnership,AI agent and human work together as equals,Augmentation,205,24.29
+Experts,H4,AI needs human input,AI agent needs human input to complete the task,Augmentation,106,12.56
+Experts,H5,Human stays in charge,AI agent cannot work without continuous human involvement,Augmentation,12,1.42
