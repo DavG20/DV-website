@@ -351,6 +351,333 @@ function aiPostingsDumbbell(data) {
 }
 
 
+// ---------- Assignment 2: time + distributions ----------
+
+const AI_TREND_GROUPS = {
+  europe: {
+    countries: ["Italy", "France", "Germany", "Spain", "Netherlands", "Sweden", "Poland"],
+  },
+  leaders: {
+    countries: ["Singapore", "Hong Kong", "Luxembourg", "Spain", "Canada", "Poland", "Italy"],
+  },
+  all: { countries: null },
+};
+
+const AI_TREND_COLORS = [
+  "var(--accent)",
+  "var(--blue-500)",
+  "var(--blue-700)",
+  "var(--accent-warm)",
+  "var(--blue-400)",
+  "var(--steel)",
+  "var(--seafoam)",
+];
+
+const formatAIShare = (value) => `${d3.format(".2f")(value)}%`;
+
+// 4. Line chart: yearly trend in the share of AI-skill job postings.
+function aiPostingsTrend(data) {
+  const control = d3.select("#ai-trend-country-group");
+  const years = Array.from(new Set(data.map((d) => +d.year))).sort(d3.ascending);
+  const latestYear = d3.max(years);
+  const byCountry = d3.group(data, (d) => d.country);
+
+  function render() {
+    const group = AI_TREND_GROUPS[control.property("value")] || AI_TREND_GROUPS.europe;
+    const wanted = group.countries ? new Set(group.countries) : null;
+    const series = Array.from(byCountry, ([country, rows]) => ({
+      country,
+      values: rows.slice().sort((a, b) => d3.ascending(+a.year, +b.year)),
+    }))
+      .filter((item) => !wanted || wanted.has(item.country))
+      .sort((a, b) => d3.ascending(a.country, b.country));
+
+    const colorByCountry = new Map(series.map((item, index) => [
+      item.country,
+      item.country === HIGHLIGHT ? "var(--accent)" : AI_TREND_COLORS[index % AI_TREND_COLORS.length],
+    ]));
+    const width = 900;
+    const height = 390;
+    const margin = { top: 24, right: 28, bottom: 58, left: 76 };
+    const maxShare = d3.max(data, (d) => +d.share) || 1;
+    const x = d3.scaleLinear().domain(d3.extent(years)).range([margin.left, width - margin.right]);
+    const y = d3.scaleLinear().domain([0, maxShare * 1.08]).nice().range([height - margin.bottom, margin.top]);
+    const container = d3.select("#chart-ai-trend");
+    container.selectAll("svg").remove();
+    const svg = createSvg("#chart-ai-trend", width, height)
+      .attr("aria-label", "Line chart showing the share of online job postings requiring AI skills over time");
+
+    svg.append("g")
+      .attr("class", "grid")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).ticks(6).tickSize(-(width - margin.left - margin.right)).tickFormat(""))
+      .call((g) => g.select(".domain").remove());
+
+    svg.append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).tickValues(years).tickFormat(d3.format("d")));
+    svg.append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).ticks(6).tickFormat((value) => `${d3.format(".1f")(value)}%`));
+
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", (margin.left + width - margin.right) / 2)
+      .attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .text("Year");
+
+    const line = d3.line()
+      .defined((d) => Number.isFinite(+d.share))
+      .x((d) => x(+d.year))
+      .y((d) => y(+d.share))
+      .curve(d3.curveMonotoneX);
+
+    svg.append("g")
+      .selectAll("path")
+      .data(series)
+      .join("path")
+      .attr("fill", "none")
+      .attr("stroke", (d) => colorByCountry.get(d.country))
+      .attr("stroke-width", (d) => d.country === HIGHLIGHT ? 3.5 : 2)
+      .attr("stroke-linejoin", "round")
+      .attr("stroke-linecap", "round")
+      .attr("opacity", (d) => (d.country === HIGHLIGHT ? 1 : 0.82))
+      .attr("d", (d) => line(d.values));
+
+    const points = series.flatMap((item) => item.values.map((row) => ({
+      ...row,
+      country: item.country,
+    })));
+    svg.append("g")
+      .selectAll("circle")
+      .data(points)
+      .join("circle")
+      .attr("class", "mark")
+      .attr("cx", (d) => x(+d.year))
+      .attr("cy", (d) => y(+d.share))
+      .attr("r", (d) => d.country === HIGHLIGHT ? 4.8 : 3.2)
+      .attr("fill", (d) => colorByCountry.get(d.country))
+      .call(addHover, (d) => `<strong>${d.country}</strong>${d.year}: ${formatAIShare(+d.share)} of job postings`);
+
+    const legend = d3.select("#legend-ai-trend");
+    const items = legend.selectAll("li").data(series, (d) => d.country).join((enter) => {
+      const li = enter.append("li");
+      li.append("span").attr("class", "swatch");
+      li.append("span").attr("class", "legend-label");
+      return li;
+    });
+    items.select(".swatch").style("background-color", (d) => colorByCountry.get(d.country));
+    items.select(".legend-label").text((d) => d.country);
+
+    const latestRows = points.filter((d) => +d.year === latestYear).sort((a, b) => d3.descending(+a.share, +b.share));
+    const leader = latestRows[0];
+    const italyRows = (byCountry.get(HIGHLIGHT) || []).slice().sort((a, b) => d3.ascending(+a.year, +b.year));
+    const italyFirst = italyRows[0];
+    const italyLast = italyRows[italyRows.length - 1];
+    const italySentence = italyFirst && italyLast && wanted && wanted.has(HIGHLIGHT)
+      ? ` Italy rose from ${formatAIShare(+italyFirst.share)} in ${italyFirst.year} to ${formatAIShare(+italyLast.share)} in ${italyLast.year} (${d3.format("+.2f")(+italyLast.share - +italyFirst.share)} percentage points).`
+      : "";
+    d3.select("#ai-trend-insight").text(
+      leader
+        ? `In ${latestYear}, ${leader.country} had the highest share in this comparison (${formatAIShare(+leader.share)}).${italySentence}`
+        : "No country observations are available for this selection.",
+    );
+  }
+
+  control.on("change", render);
+  render();
+}
+
+// 5. Boxplot: the distribution of country-level shares in each year.
+function aiPostingsBoxplot(data) {
+  const yearGroups = d3.groups(data, (d) => +d.year)
+    .sort((a, b) => d3.ascending(a[0], b[0]))
+    .map(([year, rows]) => {
+      const sorted = rows.map((d) => +d.share).filter(Number.isFinite).sort(d3.ascending);
+      const q1 = d3.quantileSorted(sorted, 0.25);
+      const median = d3.quantileSorted(sorted, 0.5);
+      const q3 = d3.quantileSorted(sorted, 0.75);
+      const iqr = q3 - q1;
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const inside = rows.filter((d) => +d.share >= lowerFence && +d.share <= upperFence);
+      const outliers = rows.filter((d) => +d.share < lowerFence || +d.share > upperFence);
+      return {
+        year,
+        n: sorted.length,
+        q1,
+        median,
+        q3,
+        low: d3.min(inside, (d) => +d.share),
+        high: d3.max(inside, (d) => +d.share),
+        outliers,
+      };
+    });
+
+  const width = 900;
+  const height = 390;
+  const margin = { top: 24, right: 28, bottom: 54, left: 76 };
+  const maxShare = d3.max(data, (d) => +d.share) || 1;
+  const x = d3.scaleBand().domain(yearGroups.map((d) => d.year)).range([margin.left, width - margin.right]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, maxShare * 1.08]).nice().range([height - margin.bottom, margin.top]);
+  const svg = createSvg("#chart-ai-boxplot", width, height)
+    .attr("aria-label", "Boxplots showing the distribution of AI-related job posting shares across countries by year");
+
+  svg.append("g")
+    .attr("class", "grid")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(d3.axisLeft(y).ticks(6).tickSize(-(width - margin.left - margin.right)).tickFormat(""))
+    .call((g) => g.select(".domain").remove());
+  svg.append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(d3.axisLeft(y).ticks(6).tickFormat((value) => `${d3.format(".1f")(value)}%`));
+  svg.append("g")
+    .attr("class", "axis")
+    .attr("transform", `translate(0,${height - margin.bottom})`)
+    .call(d3.axisBottom(x).tickFormat(d3.format("d")));
+
+  const boxWidth = Math.min(42, x.bandwidth() * 0.58);
+  const boxes = svg.append("g").selectAll("g.box")
+    .data(yearGroups)
+    .join("g")
+    .attr("class", "box")
+    .attr("transform", (d) => `translate(${x(d.year) + x.bandwidth() / 2},0)`);
+
+  boxes.append("line")
+    .attr("x1", 0).attr("x2", 0)
+    .attr("y1", (d) => y(d.high)).attr("y2", (d) => y(d.low))
+    .attr("stroke", "var(--text-secondary)").attr("stroke-width", 1.5);
+  boxes.append("line")
+    .attr("x1", -boxWidth * 0.32).attr("x2", boxWidth * 0.32)
+    .attr("y1", (d) => y(d.high)).attr("y2", (d) => y(d.high))
+    .attr("stroke", "var(--text-secondary)").attr("stroke-width", 1.5);
+  boxes.append("line")
+    .attr("x1", -boxWidth * 0.32).attr("x2", boxWidth * 0.32)
+    .attr("y1", (d) => y(d.low)).attr("y2", (d) => y(d.low))
+    .attr("stroke", "var(--text-secondary)").attr("stroke-width", 1.5);
+  boxes.append("rect")
+    .attr("class", "mark heat-3")
+    .attr("x", -boxWidth / 2)
+    .attr("y", (d) => y(d.q3))
+    .attr("width", boxWidth)
+    .attr("height", (d) => Math.max(1, y(d.q1) - y(d.q3)))
+    .attr("rx", 2)
+    .attr("opacity", 0.82)
+    .call(addHover, (d) => `<strong>${d.year} · ${d.n} countries</strong>Median: ${formatAIShare(d.median)}<br>Q1: ${formatAIShare(d.q1)}<br>Q3: ${formatAIShare(d.q3)}<br>Whiskers: ${formatAIShare(d.low)}–${formatAIShare(d.high)}<br>Outliers: ${d.outliers.length}`);
+  boxes.append("line")
+    .attr("x1", -boxWidth / 2).attr("x2", boxWidth / 2)
+    .attr("y1", (d) => y(d.median)).attr("y2", (d) => y(d.median))
+    .attr("stroke", "var(--unige-blue)").attr("stroke-width", 2.5);
+
+  const outliers = yearGroups.flatMap((group) => group.outliers.map((row) => ({
+    ...row,
+    year: group.year,
+  })));
+  svg.append("g")
+    .selectAll("circle")
+    .data(outliers)
+    .join("circle")
+    .attr("class", "mark prep-1")
+    .attr("cx", (d) => x(+d.year) + x.bandwidth() / 2)
+    .attr("cy", (d) => y(+d.share))
+    .attr("r", 4.5)
+    .call(addHover, (d) => `<strong>${d.country}, ${d.year}</strong>${formatAIShare(+d.share)} of job postings`);
+
+  const latest = yearGroups[yearGroups.length - 1];
+  d3.select("#ai-boxplot-insight").text(
+    latest
+      ? `In ${latest.year}, the median across ${latest.n} countries was ${formatAIShare(latest.median)}. The middle half of countries ranged from ${formatAIShare(latest.q1)} to ${formatAIShare(latest.q3)}.`
+      : "No yearly observations are available.",
+  );
+}
+
+// 6. Jitter plot: individual country-year observations, with deterministic horizontal jitter.
+function aiPostingsJitter(data) {
+  const control = d3.select("#ai-jitter-year");
+  const years = Array.from(new Set(data.map((d) => +d.year))).sort(d3.ascending);
+  control.selectAll("option.year-option")
+    .data(years)
+    .join("option")
+    .attr("class", "year-option")
+    .attr("value", (d) => d)
+    .text((d) => d);
+
+  const jitterForCountry = (country) => {
+    let hash = 0;
+    for (const character of country) hash = ((hash * 31) + character.charCodeAt(0)) >>> 0;
+    return ((hash % 1000) / 1000 - 0.5) * 0.38;
+  };
+
+  function render() {
+    const selectedYear = control.property("value");
+    const points = selectedYear === "all" ? data : data.filter((d) => +d.year === +selectedYear);
+    const visibleYears = selectedYear === "all" ? years : [+selectedYear];
+    const width = 900;
+    const height = 390;
+    const margin = { top: 24, right: 28, bottom: 54, left: 76 };
+    const maxShare = d3.max(data, (d) => +d.share) || 1;
+    const xDomain = selectedYear === "all"
+      ? [d3.min(years) - 0.5, d3.max(years) + 0.5]
+      : [+selectedYear - 0.5, +selectedYear + 0.5];
+    const x = d3.scaleLinear().domain(xDomain).range([margin.left, width - margin.right]);
+    const y = d3.scaleLinear().domain([0, maxShare * 1.08]).nice().range([height - margin.bottom, margin.top]);
+    const container = d3.select("#chart-ai-jitter");
+    container.selectAll("svg").remove();
+    const svg = createSvg("#chart-ai-jitter", width, height)
+      .attr("aria-label", "Jitter plot of individual country-level shares of AI-related job postings by year");
+
+    svg.append("g")
+      .attr("class", "grid")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).ticks(6).tickSize(-(width - margin.left - margin.right)).tickFormat(""))
+      .call((g) => g.select(".domain").remove());
+    svg.append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(y).ticks(6).tickFormat((value) => `${d3.format(".1f")(value)}%`));
+    svg.append("g")
+      .attr("class", "axis")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).tickValues(visibleYears).tickFormat(d3.format("d")));
+
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", (margin.left + width - margin.right) / 2)
+      .attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .text("Year");
+
+    svg.append("g")
+      .selectAll("circle")
+      .data(points)
+      .join("circle")
+      .attr("class", "mark")
+      .attr("cx", (d) => x(+d.year + jitterForCountry(d.country)))
+      .attr("cy", (d) => y(+d.share))
+      .attr("r", (d) => d.country === HIGHLIGHT ? 6.2 : 4.2)
+      .attr("fill", (d) => d.country === HIGHLIGHT ? "var(--accent)" : "var(--blue-500)")
+      .attr("stroke", (d) => d.country === HIGHLIGHT ? "var(--text)" : "none")
+      .call(addHover, (d) => `<strong>${d.country}, ${d.year}</strong>${formatAIShare(+d.share)} of job postings`);
+
+    const yearForInsight = selectedYear === "all" ? d3.max(years) : +selectedYear;
+    const yearRows = data.filter((d) => +d.year === yearForInsight).slice().sort((a, b) => d3.ascending(+a.share, +b.share));
+    const lowest = yearRows[0];
+    const highest = yearRows[yearRows.length - 1];
+    d3.select("#ai-jitter-insight").text(
+      lowest && highest
+        ? `In ${yearForInsight}, ${highest.country} had the highest share (${formatAIShare(+highest.share)}), while ${lowest.country} had the lowest (${formatAIShare(+lowest.share)}), among ${yearRows.length} countries with data.`
+        : "No observations are available for this year.",
+    );
+  }
+
+  control.on("change", render);
+  render();
+}
+
 // ---------- Load data ----------
 
 const imfRow = (d) => {
@@ -363,9 +690,14 @@ const imfRow = (d) => {
 
 Promise.all([
   has("#chart-preparedness") ? d3.csv(`${DATA_ROOT}/imf_ai_preparedness.csv`, imfRow) : Promise.resolve(null),
-  has("#chart-ai-postings") || has("#chart-dumbbell") ? load("owid_ai_job_postings.csv") : Promise.resolve(null),
+  has("#chart-ai-postings") || has("#chart-dumbbell") || has("#chart-ai-trend") || has("#chart-ai-boxplot") || has("#chart-ai-jitter")
+    ? load("owid_ai_job_postings.csv")
+    : Promise.resolve(null),
 ]).then(([imf, aiPostings]) => {
   if (imf) preparednessBarChart(imf);
   if (aiPostings && has("#chart-ai-postings")) aiPostingsHeatmap(aiPostings);
   if (aiPostings && has("#chart-dumbbell")) aiPostingsDumbbell(aiPostings);
+  if (aiPostings && has("#chart-ai-trend")) aiPostingsTrend(aiPostings);
+  if (aiPostings && has("#chart-ai-boxplot")) aiPostingsBoxplot(aiPostings);
+  if (aiPostings && has("#chart-ai-jitter")) aiPostingsJitter(aiPostings);
 });
