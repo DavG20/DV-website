@@ -69,6 +69,85 @@
       </article>
     </section>
 
+    <section class="content-panel" aria-labelledby="adoption-time-title">
+      <h2 id="adoption-time-title">Adoption over time and across businesses</h2>
+      <p class="section-subtitle">Which industries are speeding up, and how far apart are businesses and countries?</p>
+      <p class="section-intro">
+        The charts above compare countries and company sizes. Here we add time and spread. First we
+        follow eleven industries across the EU from 2021 to 2025. Then we look at how widely adoption
+        varies between countries for small, medium and large companies. Last, we watch the whole
+        spread of countries move, survey year by survey year.
+      </p>
+
+      <article class="chart-block">
+        <h2>Which industries are adopting AI fastest?</h2>
+        <p>
+          Each line is one industry: the share of its enterprises in the EU that use at least one AI
+          technology. Hover a line to see its values.
+        </p>
+        <ul class="legend">
+          <li><span class="swatch ind-all-swatch"></span><span>All industries</span></li>
+          <li><span class="swatch ind-top-swatch"></span><span>Information and communication</span></li>
+          <li><span class="swatch ind-other-swatch"></span><span>Other industries</span></li>
+          <li><span class="swatch ind-gap-swatch"></span><span>No survey in 2022</span></li>
+        </ul>
+        <div class="chart" id="chart-industry-line"></div>
+        <p class="answer">
+          Every industry speeds up after 2023, but they started far apart and the gap is growing.
+          In information and communication, 25% of firms used AI in 2021 and 63% in 2025.
+          Professional and scientific services went from 17% to 40%. At the bottom, construction
+          and transport are still near 11%. The difference between the top and bottom industry grew
+          from about 22 to 52 percentage points: AI is spreading fastest where work is already digital.
+        </p>
+        <p class="source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ain2/default/table">Eurostat, artificial intelligence by NACE Rev. 2 activity</a> (isoc_eb_ain2), EU-27, enterprises with 10 or more employees. The financial sector is not covered by the survey.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>How much does adoption vary between countries for each company size?</h2>
+        <p>
+          Each dot is one EU country (Italy in teal). The box holds the middle half of the countries,
+          the orange line is the median, and the whiskers show the rest of the spread. Hover a box or a dot.
+        </p>
+        <ul class="legend">
+          <li><span class="swatch box-swatch"></span><span>Middle half of countries</span></li>
+          <li><span class="swatch median-swatch"></span><span>Median</span></li>
+          <li><span class="swatch dot-swatch"></span><span>One country</span></li>
+          <li><span class="swatch dot-it-swatch"></span><span>Italy</span></li>
+        </ul>
+        <div class="chart" id="chart-size-box"></div>
+        <p class="answer">
+          Bigger companies use AI more, and the spread between countries grows with size. The median
+          country has 17% of small firms using AI, 30% of medium and 53% of large firms. The boxes
+          overlap across sizes: a small firm in Denmark (37%) is more likely to use AI than a large firm
+          in Romania (21%) or Bulgaria (26%). Italy sits exactly on the median for large firms (53%),
+          but below it for small (14%) and medium (28%) ones.
+        </p>
+        <p class="source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ai/default/table">Eurostat, artificial intelligence in enterprises</a> (isoc_eb_ai), 27 EU countries, 2025.</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>How has the spread of countries changed over time?</h2>
+        <p>
+          Each ridge shows how the share of enterprises using AI is spread across 28 European countries
+          in one survey year. The ticks under each ridge are the countries (Italy in teal) and the orange
+          line marks the median. Hover a ridge or a tick.
+        </p>
+        <ul class="legend">
+          <li><span class="swatch rug-swatch"></span><span>One country</span></li>
+          <li><span class="swatch rug-it-swatch"></span><span>Italy</span></li>
+          <li><span class="swatch median-swatch"></span><span>Median of all countries</span></li>
+        </ul>
+        <div class="chart" id="chart-ridgeline"></div>
+        <p class="answer">
+          In 2021 and 2023 the ridges are tall and narrow: most countries were bunched below 11%, with a
+          median near 8%. Then the whole ridge moved right and flattened. In 2025 the median country
+          reached 20%, and the middle half spread from 12% to 29%. Adoption is rising everywhere, but
+          countries are drifting apart. Italy followed the pack from 6% to 16%, still below the middle.
+        </p>
+        <p class="source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ai/default/table">Eurostat, artificial intelligence in enterprises</a> (isoc_eb_ai), 27 EU countries and Norway, enterprises with 10 or more employees. No data was collected in 2022.</p>
+      </article>
+    </section>
+
     <nav class="page-turn" aria-label="Continue exploring">
       <a class="page-turn-prev" href="tasks.html">
         <span>Previous</span>
