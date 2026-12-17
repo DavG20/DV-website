@@ -1,5 +1,4 @@
-/* Careers page (pages/careers.html): AI preparedness bars, AI job postings heatmap.
-   Load after css/style.css, which holds the shared tokens, layout and chart styles. */
+/* Careers page. Loads after style.css. */
 
 .prep-0 { fill: var(--accent); background: var(--accent); }
 .prep-1 { fill: var(--blue-500); background: var(--blue-500); }

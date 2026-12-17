@@ -1,13 +1,11 @@
-// Charts for pages/careers.html (supporting question 04).
-// Needs js/common.js (DATA_ROOT, has, load, createSvg, legend, addHover, whenVisible, dur, legendHighlight).
-// All colors live in css/style.css; marks only get class names here.
+// Careers page charts. Needs common.js.
 
 const AI_POSTING_BINS = [0.5, 1, 1.5, 2, 2.5, 3]; // % of job postings -> 7 bins
 const HIGHLIGHT = "Italy";
 
 const fmtIndex = d3.format(".2f");
 
-// ---------- 1. Bar chart: IMF AI Preparedness Index ----------
+// ---------- Bar chart: IMF AI Preparedness Index ----------
 
 function preparednessBarChart(data) {
   const width = 900;
@@ -91,7 +89,7 @@ function preparednessBarChart(data) {
 
   legendHighlight("#legend-preparedness", "#chart-preparedness .mark", (d) => kindLabels[kind(d)]);
 
-  // Bars grow from the axis, top to bottom; values appear once each bar is in place
+  // Grow the bars, then show the values.
   whenVisible("#chart-preparedness", () => {
     bars
       .transition()
@@ -107,7 +105,7 @@ function preparednessBarChart(data) {
   });
 }
 
-// ---------- 2. Heatmap: share of job postings that require AI skills ----------
+// ---------- Heatmap: AI job postings ----------
 
 function aiPostingsHeatmap(data) {
   const years = d3.range(d3.min(data, (d) => d.year), d3.max(data, (d) => d.year) + 1);
@@ -120,7 +118,7 @@ function aiPostingsHeatmap(data) {
     ))
     .map(([country]) => country);
 
-  // Fill in years without data so they show as empty cells
+  // Add empty cells for missing years.
   const cells = countries.flatMap((country) =>
     years.map((year) => data.find((d) => d.country === country && d.year === year) ?? { country, year, share: null }),
   );
@@ -178,10 +176,10 @@ function aiPostingsHeatmap(data) {
       (d) => `<strong>${d.country}, ${d.year}</strong>${d.share == null ? "No data" : `${d3.format(".2f")(d.share)}% of job postings require AI skills`}`,
     );
 
-  // The extra "no data" legend item has no datum, so it highlights the empty cells
+  // "no data" has no datum, so hovering it picks out the empty cells.
   legendHighlight("#legend-ai-postings", "#chart-ai-postings .mark", (d) => (d.share == null ? undefined : binLabels[bin(d.share)]));
 
-  // Cells fade in year by year, so the color spreads from left to right
+  // Fade in one year at a time.
   whenVisible("#chart-ai-postings", () => {
     cellMarks
       .transition()

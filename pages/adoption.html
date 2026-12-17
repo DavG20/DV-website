@@ -105,7 +105,7 @@
       <article class="chart-block">
         <h2>How much does adoption vary between countries for each company size?</h2>
         <p>
-          Each dot is one EU country (Italy in teal). The box holds the middle half of the countries,
+          Each dot is one EU country (Italy in dark cyan). The box holds the middle half of the countries,
           the orange line is the median, and the whiskers show the rest of the spread. Hover a box or a dot.
         </p>
         <ul class="legend">
@@ -129,7 +129,7 @@
         <h2>How has the spread of countries changed over time?</h2>
         <p>
           Each ridge shows how the share of enterprises using AI is spread across 28 European countries
-          in one survey year. The ticks under each ridge are the countries (Italy in teal) and the orange
+          in one survey year. The ticks under each ridge are the countries (Italy in dark cyan) and the orange
           line marks the median. Hover a ridge or a tick.
         </p>
         <ul class="legend">
@@ -145,6 +145,38 @@
           countries are drifting apart. Italy followed the pack from 6% to 16%, still below the middle.
         </p>
         <p class="source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ai/default/table">Eurostat, artificial intelligence in enterprises</a> (isoc_eb_ai), 27 EU countries and Norway, enterprises with 10 or more employees. No data was collected in 2022.</p>
+      </article>
+    </section>
+
+    <section class="content-panel" aria-labelledby="adoption-map-title">
+      <h2 id="adoption-map-title">Where in Europe is AI being adopted?</h2>
+      <p class="section-intro">
+        The heatmap above lists countries by rank. On a map, neighbors sit next to each other, so
+        regional patterns appear that a ranking hides. Press play to watch adoption spread from 2021
+        to 2025, or pick a year.
+      </p>
+
+      <article class="chart-block">
+        <h2>How does AI adoption spread across the map?</h2>
+        <p>
+          Each country is colored by the share of its enterprises that use at least one AI technology,
+          with the same colors as the heatmap. Italy is outlined in dark cyan. Hover a country to see all
+          its years.
+        </p>
+        <p class="swipe-hint">On a small screen, swipe the map sideways to see all of it.</p>
+        <div class="year-picker" id="map-years" role="group" aria-label="Choose a year"></div>
+        <ul class="legend" id="legend-map"></ul>
+        <div class="chart chart-map" id="chart-map"></div>
+        <p class="map-extremes" id="map-extremes"></p>
+        <p class="answer">
+          In 2021 only Denmark was above 20%, and most of Europe was under 10%. By 2025 the north
+          and west had turned dark: Denmark (42%), Finland (38%), Sweden, Belgium, Luxembourg and the
+          Netherlands are all above 33%. The south and east are still light: Romania (5%), Poland,
+          Bulgaria, Greece and Cyprus are under 10%. Italy (16%) is below the EU average of 20%, behind
+          France (18%) and Spain (20%). A few countries broke the pattern by catching up fast: Estonia went from 3%
+          to 23%, and Lithuania from 4% to 21%.
+        </p>
+        <p class="source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ai/default/table">Eurostat, artificial intelligence in enterprises</a> (isoc_eb_ai), enterprises with 10 or more employees; no data was collected in 2022. Borders: <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries">Eurostat GISCO</a>, 1:60 million. Projection: Lambert azimuthal equal-area centred on Europe (the EU's standard map projection), so every country is drawn at its true relative size.</p>
       </article>
     </section>
 
