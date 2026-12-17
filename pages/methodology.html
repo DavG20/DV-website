@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Methodology · AI and the Future of Employment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/methodology.css">
+</head>
+<body id="top" class="page-inner">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top-bar">
+    <a class="top-bar-brand" href="../index.html">AI &amp; Employment</a>
+    <nav class="top-bar-nav" aria-label="Primary">
+      <a href="jobs.html">Jobs</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="adoption.html">Adoption</a>
+      <a href="careers.html">Careers</a>
+      <a class="is-active" href="methodology.html">Method</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-hero">
+      <p class="eyebrow">Methodology</p>
+      <h1>How we built this, and what the data cannot tell you</h1>
+      <p class="page-hero-lead">
+        Every chart on this site comes from a public dataset. This page lists where each one
+        comes from, what we changed, how raw files became chart data, and where the numbers
+        should be read with care.
+      </p>
+      <ul class="method-toc">
+        <li><a href="#team">Team</a></li>
+        <li><a href="#sources">Data sources</a></li>
+        <li><a href="#cleaning">Cleaning and imputation</a></li>
+        <li><a href="#processing">Processing and analysis</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#reproduce">Reproduce it</a></li>
+      </ul>
+    </header>
+
+    <section class="content-panel" id="team" aria-labelledby="team-title">
+      <h2 id="team-title">Team and roles</h2>
+      <p>
+        Group Semicolon, Data Visualization course, Università di Genova. Each member owns one
+        supporting question: its research, data preparation, charts and written answer. We also
+        shared the home page, the design system and this methodology page.
+      </p>
+      <div class="table-wrap">
+        <table class="method-table">
+          <caption class="visually-hidden">Team members and roles</caption>
+          <thead>
+            <tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Page</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Sangeeth Navodya</th><td>Question 01 owner: jobs and exposure</td><td><a href="jobs.html">Jobs and opportunities</a></td></tr>
+            <tr><th scope="row">Chamodhya Manawathilake</th><td>Question 02 owner: workplace tasks</td><td><a href="tasks.html">Workplace tasks</a></td></tr>
+            <tr><th scope="row">Dawit Teshager Kebede</th><td>Question 03 owner: adoption; shared code, data pipeline and methodology</td><td><a href="adoption.html">Adoption over time</a></td></tr>
+            <tr><th scope="row">Armin Shabanian Boroujeni</th><td>Question 04 owner: emerging careers</td><td><a href="careers.html">Emerging careers</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-panel" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Data sources</h2>
+      <p>
+        All sources are public. Raw files are downloaded by our scripts and are not stored in the
+        repository; the small tables the charts read are in the <code>data/</code> folder.
+      </p>
+      <div class="table-wrap">
+        <table class="method-table">
+          <caption class="visually-hidden">Data sources by page</caption>
+          <thead>
+            <tr><th scope="col">Page</th><th scope="col">Source</th><th scope="col">What we use</th><th scope="col">Coverage</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Jobs</td>
+              <td><a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/main/labor_market_impacts/job_exposure.csv">Anthropic Economic Index</a>, job exposure</td>
+              <td>Observed exposure of US occupations, top 15</td>
+              <td>US occupations</td>
+            </tr>
+            <tr>
+              <td>Jobs</td>
+              <td><a href="https://ilostat.ilo.org/data/">ILOSTAT</a>, employment by sex and generative AI exposure</td>
+              <td>Share of employment in each exposure gradient, by country and sex</td>
+              <td>14 countries, latest year for each</td>
+            </tr>
+            <tr>
+              <td>Jobs, Tasks</td>
+              <td><a href="https://github.com/openai/GPTs-are-GPTs">Eloundou et al., "GPTs are GPTs"</a> (Science, 2024)</td>
+              <td>Exposure of 923 occupations, human-rated and GPT-4-rated</td>
+              <td>US occupations (O*NET)</td>
+            </tr>
+            <tr>
+              <td>Tasks</td>
+              <td><a href="https://github.com/SALT-NLP/workbank">WORKBank</a> (Shao et al., Stanford, 2025)</td>
+              <td>Workers' and experts' ratings on the Human Agency Scale</td>
+              <td>US workforce survey, January to May 2025</td>
+            </tr>
+            <tr>
+              <td>Tasks</td>
+              <td><a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index</a>, June 2026 release</td>
+              <td>Automation versus augmentation, work activities, time saved</td>
+              <td>Claude conversations, May 2026</td>
+            </tr>
+            <tr>
+              <td>Jobs, Adoption</td>
+              <td><a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ai/default/table">Eurostat isoc_eb_ai</a> and <a href="https://ec.europa.eu/eurostat/databrowser/view/isoc_eb_ain2/default/table">isoc_eb_ain2</a></td>
+              <td>Share of enterprises using at least one AI technology, by country, size and industry</td>
+              <td>EU-27 and Norway, 2021, 2023–2025, firms with 10+ employees</td>
+            </tr>
+            <tr>
+              <td>Adoption, Careers (maps)</td>
+              <td><a href="https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries">Eurostat GISCO</a> country borders</td>
+              <td>Boundaries for the two maps (1:60 million)</td>
+              <td>Europe</td>
+            </tr>
+            <tr>
+              <td>Careers</td>
+              <td><a href="https://www.imf.org/external/datamapper/AI_PI@AIPI/ADVEC/EME/LIC">IMF AI Preparedness Index</a></td>
+              <td>Overall index and four pillars</td>
+              <td>27 EU members plus 5 reference economies, 2023</td>
+            </tr>
+            <tr>
+              <td>Jobs, Careers</td>
+              <td><a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>, from Lightcast via the AI Index Report</td>
+              <td>Share of job postings that ask for AI skills</td>
+              <td>18 countries in 2018–2019, 22 from 2020</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-panel" id="cleaning" aria-labelledby="cleaning-title">
+      <h2 id="cleaning-title">Data cleaning and imputation</h2>
+      <p>
+        We did not impute (fill in) any value. Where the source has no number, the chart shows a
+        gap or the case is left out. What we did change:
+      </p>
+      <ul class="method-list">
+        <li><strong>Eurostat tables.</strong> The files are tab-separated with values such as
+          <code>12.3 u</code>, where the letter is a quality flag, and <code>:</code> for missing.
+          We read the number, turn <code>:</code> into an empty value and drop those rows. We
+          keep only the unit "percentage of enterprises".</li>
+        <li><strong>No data for 2022.</strong> Eurostat did not run the AI survey that year. The
+          line charts and heatmap leave the year out; lines run straight from 2021 to 2023
+          without any estimate in between.</li>
+        <li><strong>Country names and codes.</strong> Eurostat uses <code>EL</code> for Greece
+          and <code>EU27_2020</code> for the EU aggregate; we map codes to plain names.</li>
+        <li><strong>Industries.</strong> Eurostat's NACE sections are renamed in plain language
+          (for example "Information and communication"). Financial services are not in the
+          survey, so they are not in our charts.</li>
+        <li><strong>Maps.</strong> GISCO polygons are cut to a Europe bounding box, rounded to
+          three decimals to shrink the file, and rewound clockwise, which D3 requires.</li>
+        <li><strong>IMF and OWID.</strong> We keep 32 countries from the IMF (27 EU members and
+          the US, UK, China, Japan and India as references) and drop countries without an index
+          value. OWID postings start in 2018; earlier years are cut.</li>
+        <li><strong>Occupation groups.</strong> The 22 SOC major groups are used as they are on
+          the tasks page and merged into three families on the jobs page. This grouping is ours.</li>
+        <li><strong>Automation versus augmentation.</strong> On the WORKBank scale we count
+          levels H1 and H2 as "automation" and H3 to H5 as "augmentation". This split is our own
+          choice, not the authors'.</li>
+        <li><strong>Small categories.</strong> Work activities that appear in under 0.1% of
+          conversations are left out of the activity chart.</li>
+      </ul>
+    </section>
+
+    <section class="content-panel" id="processing" aria-labelledby="processing-title">
+      <h2 id="processing-title">Data processing and analysis</h2>
+      <p>The path from source to screen has four steps.</p>
+      <ol class="method-list">
+        <li><strong>Download.</strong> Python scripts in <code>scripts/</code> fetch the raw files
+          into <code>data/raw/</code> (ignored by Git, so they are not committed).</li>
+        <li><strong>Transform.</strong> With pandas, the scripts filter, rename, reshape from wide to
+          long, and write small CSV or GeoJSON files into <code>data/</code>. The largest is the
+          81 KB country-borders file.</li>
+        <li><strong>Load.</strong> Each page loads only the files it needs with D3
+          (<code>d3.csv</code>, <code>d3.json</code>); there is no server and no database.</li>
+        <li><strong>Encode.</strong> D3 turns the numbers into marks. Some choices to know about:</li>
+      </ol>
+      <ul class="method-list">
+        <li><strong>Colour classes.</strong> The adoption heatmap and map share the same bins
+          (under 5%, then steps of 5 points up to 30% and above), so colours mean the same thing
+          on both.</li>
+        <li><strong>Equal-area map.</strong> We use a Lambert azimuthal equal-area projection
+          centred on Europe, so country area is not distorted; the choice matters because colour
+          fills compare areas by eye. Malta is too small to see, so it gets a marker.</li>
+        <li><strong>Distributions.</strong> Box plots show the median and quartiles of the
+          countries' values, with each country as a dot. Ridgelines use a kernel density
+          estimate (Epanechnikov kernel), which smooths the dots; with 27 countries it is a rough
+          picture of the shape, not a precise one.</li>
+        <li><strong>Exposure score.</strong> Occupation exposure on the jobs page is the
+          authors' score E1 + ½ E2: direct exposure plus half of the exposure that needs extra software.</li>
+        <li><strong>Units.</strong> Percentages are percentage points of enterprises, of
+          employment or of job postings; each chart states its unit in the axis or title.</li>
+      </ul>
+    </section>
+
+    <section class="content-panel" id="limitations" aria-labelledby="limitations-title">
+      <h2 id="limitations-title">Limitations and uncertainty</h2>
+      <p>
+        These charts describe patterns, not forecasts. Treat the following as part of every answer
+        on the site.
+      </p>
+      <ul class="method-list">
+        <li><strong>Exposure is not job loss.</strong> Exposure scores say how much of a job could
+          be done or helped by AI, not that it will be. Adoption, cost, regulation and what people
+          choose to do all sit in between.</li>
+        <li><strong>US-centred evidence for tasks and jobs.</strong> Anthropic, WORKBank and
+          Eloundou et al. cover US occupations. Their results should not be assumed to hold in
+          Europe or elsewhere.</li>
+        <li><strong>One AI provider's users.</strong> The tasks page uses conversations with
+          Claude. People who use other tools, or do not use AI chat, are not in the data.</li>
+        <li><strong>Surveys have sampling error.</strong> Eurostat's adoption figures come from a
+          survey of firms, not a census. We removed the quality flags (see above), so small
+          countries and small size classes can be less reliable than they look. Differences of one
+          or two points between countries are within noise.</li>
+        <li><strong>Gaps in time.</strong> No adoption data exists for 2022.</li>
+        <li><strong>Scope of firms.</strong> Only enterprises with 10 or more employees are
+          covered. Micro-enterprises and the financial sector are not. Industry results are for
+          the EU-27 as a whole, so they hide differences between countries.</li>
+        <li><strong>Job postings are demand, not employment.</strong> The OWID series is the share
+          of online postings that mention AI skills (Lightcast). It does not count people hired,
+          and it is limited to 18 to 22 countries.</li>
+        <li><strong>The IMF index is a composite.</strong> The AI Preparedness Index (2023) mixes
+          four pillars into one score. It measures readiness, not outcomes, and the weighting is
+          the IMF's own.</li>
+        <li><strong>Different years.</strong> ILO exposure uses the latest year available for
+          each country, so countries are not always compared in the same year.</li>
+        <li><strong>Our own groupings.</strong> The automation/augmentation split and the three
+          occupation families are our choices and could be drawn differently.</li>
+        <li><strong>Overlap.</strong> The jobs page and the adoption page use the same Eurostat
+          series for different questions, so they agree by construction.</li>
+      </ul>
+    </section>
+
+    <section class="content-panel" id="reproduce" aria-labelledby="reproduce-title">
+      <h2 id="reproduce-title">Reproduce it</h2>
+      <p>
+        The code, the preprocessing scripts and step-by-step instructions are in the
+        <a href="https://github.com/DavG20/DV-website">GitHub repository</a>. The
+        <a href="https://github.com/DavG20/DV-website#readme">README</a> explains how to rebuild
+        the data, how to run the site locally, and where each file lives.
+      </p>
+    </section>
+
+    <nav class="page-turn" aria-label="Continue exploring">
+      <a class="page-turn-prev" href="careers.html">
+        <span>Previous</span>
+        <strong>Emerging careers</strong>
+      </a>
+      <a href="../index.html">
+        <span>Back to</span>
+        <strong>The story</strong>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h2>AI and the Future of Employment</h2>
+        <p>Group Semicolon</p>
+        <p>Data Visualization course<br>Università di Genova</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="jobs.html">Jobs and opportunities</a></li>
+          <li><a href="tasks.html">Workplace tasks</a></li>
+          <li><a href="adoption.html">Adoption over time</a></li>
+          <li><a href="careers.html">Emerging careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Links</h2>
+        <ul>
+          <li><a href="https://github.com/DavG20/DV-website">GitHub repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-bottom"><a href="#top">↑ Back to top</a></p>
+  </footer>
+</body>
+</html>
