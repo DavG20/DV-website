@@ -205,6 +205,34 @@
       </p>
     </section>
 
+    <section class="content-panel" aria-labelledby="career-map-title">
+      <h2 id="career-map-title">Where is demand for AI skills highest across Europe?</h2>
+      <p>
+        This map covers 13 European countries in the Lightcast-based dataset and shows the share
+        of online job postings that require at least one AI skill. Choose a year to see how the
+        geography of demand changes. Countries without observations in this dataset remain grey.
+      </p>
+
+      <article class="chart-block">
+        <h2>Where are employers asking for AI skills?</h2>
+        <p>
+          Select a year or press play to move through the period from 2018 to 2025. Hover over a
+          country to see its exact share. Italy is outlined for reference.
+        </p>
+        <p class="swipe-hint">On a small screen, swipe the map sideways to see all of it.</p>
+        <div class="year-picker" id="career-map-years" role="group" aria-label="Choose a year for the AI job-postings map"></div>
+        <ul class="legend" id="legend-career-map"></ul>
+        <div class="chart" id="chart-career-map"></div>
+        <p class="map-extremes" id="career-map-extremes" aria-live="polite"></p>
+        <p class="source" id="career-map-status" role="status" aria-live="polite"></p>
+        <p class="source">
+          Source: <a href="https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings">Our World in Data</a>,
+          based on Lightcast via the AI Index Report (2026). Values are percentages of all online job postings.
+          Grey countries have no matching observations in this dataset. Borders: <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries">Eurostat GISCO</a>.
+        </p>
+      </article>
+    </section>
+
     <nav class="page-turn" aria-label="Continue exploring">
       <a class="page-turn-prev" href="adoption.html">
         <span>Previous</span>
