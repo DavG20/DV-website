@@ -1,0 +1,83 @@
+/* Methodology page. Loads after style.css. */
+
+.method-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-toc a {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.content-panel[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+.method-list {
+  padding-left: 1.2rem;
+  max-width: 46rem;
+}
+
+.method-list li + li {
+  margin-top: 0.6rem;
+}
+
+.method-list strong {
+  color: var(--ink);
+}
+
+.content-panel code {
+  font-size: 0.88em;
+  background: var(--sand);
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 0.5rem;
+}
+
+.method-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.method-table th,
+.method-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.method-table thead th {
+  color: var(--unige-blue);
+  border-bottom: 2px solid var(--unige-blue);
+  font-weight: 600;
+}
+
+.method-table tbody th {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.method-table a {
+  color: var(--unige-blue);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
