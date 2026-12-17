@@ -1,6 +1,5 @@
-// Shared helpers for every chart page. Load after d3 and before the page's own script:
-//   d3 -> js/common.js -> js/<page>.js
-// All colors and styles live in css/style.css; marks only get class names.
+// Shared chart helpers. Load order: d3, common.js, then the page script.
+// Colors live in the CSS; marks only get class names.
 
 const tooltip = d3.select("#tooltip");
 const DATA_ROOT = document.body.dataset.dataRoot || "data";
@@ -59,12 +58,12 @@ function truncate(text, max) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-// ---------- Motion (same behavior as the tasks page) ----------
+// ---------- Motion ----------
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dur = (ms) => (REDUCED ? 0 : ms);
 
-// Run fn once, the first time the element scrolls into view
+// Runs fn once, when the element first scrolls into view.
 function whenVisible(selector, fn) {
   const el = document.querySelector(selector);
   if (!el) return;
@@ -81,8 +80,7 @@ function whenVisible(selector, fn) {
   io.observe(el);
 }
 
-// Hovering a legend item fades every mark that doesn't belong to it.
-// keyOf(markDatum) must return the legend label the mark belongs to.
+// Hovering a legend item fades the other marks. keyOf(mark) returns the mark's legend label.
 function legendHighlight(container, markSelector, keyOf) {
   d3.select(container)
     .selectAll("li")
@@ -97,7 +95,7 @@ function legendHighlight(container, markSelector, keyOf) {
     });
 }
 
-// Round shares to whole squares so each waffle has exactly 100
+// Rounds shares so a waffle always has exactly 100 squares.
 function toSquares(values) {
   const floors = values.map((v) => Math.floor(v.share));
   let remaining = 100 - d3.sum(floors);
@@ -112,7 +110,7 @@ function toSquares(values) {
   return values.flatMap((v, i) => d3.range(floors[i]).map(() => v));
 }
 
-// ---------- Loading data ----------
+// ---------- Data ----------
 
 const num = (d) => {
   for (const key of ["value", "share", "observed_exposure", "year"]) {

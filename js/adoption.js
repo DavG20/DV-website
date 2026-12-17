@@ -1,9 +1,9 @@
-// Charts for pages/adoption.html (supporting question 03). Needs js/common.js.
+// Adoption page charts. Needs common.js.
 
 const SIZES = ["Small (10-49)", "Medium (50-249)", "Large (250+)"];
 const HEAT_BINS = [5, 10, 15, 20, 25, 30]; // thresholds in % -> 7 bins
 
-// ---------- 1. Heatmap: adoption by country and year ----------
+// ---------- Heatmap: country x year ----------
 
 function heatmap(data) {
   if (!has("#chart-heatmap")) return;
@@ -65,7 +65,7 @@ function heatmap(data) {
 
   legendHighlight("#legend-heat", "#chart-heatmap .mark", (d) => (d.value == null ? null : binLabels[bin(d.value)]));
 
-  // Cells fade in year by year, so the color spreads from left to right
+  // Fade in one year at a time.
   whenVisible("#chart-heatmap", () => {
     cells
       .transition()
@@ -75,7 +75,7 @@ function heatmap(data) {
   });
 }
 
-// ---------- 2. Grouped bar chart: adoption by enterprise size ----------
+// ---------- Grouped bars: company size ----------
 
 function groupedBarChart(data) {
   if (!has("#chart-grouped")) return;
@@ -84,7 +84,7 @@ function groupedBarChart(data) {
   const height = 420;
   const margin = { top: 20, right: 10, bottom: 50, left: 50 };
 
-  // Sort countries by adoption among large enterprises
+  // Sorted by large-firm adoption.
   const countries = d3
     .groups(data, (d) => d.country)
     .sort((a, b) => d3.descending(
@@ -139,7 +139,7 @@ function groupedBarChart(data) {
 
   legendHighlight("#legend-size", "#chart-grouped .mark", (d) => d.size);
 
-  // Bars rise from the baseline, country by country
+  // Grow from the baseline.
   whenVisible("#chart-grouped", () => {
     bars
       .transition()
@@ -151,14 +151,14 @@ function groupedBarChart(data) {
   });
 }
 
-// ===================== Section 2: time and distribution =====================
+// ===================== Time and distribution =====================
 
 const HIGHLIGHT = "Italy";
 const ALL_INDUSTRIES = "All industries";
-// Industries that get a direct label at the end of their line
+// Only these lines get an end label.
 const LABELLED = [ALL_INDUSTRIES, "Information and communication", "Professional, scientific and technical", "Electricity and gas", "Construction"];
 
-// ---------- 3. Line chart: adoption by industry over time ----------
+// ---------- Line chart: industries over time ----------
 
 function industryLineChart(data) {
   const width = 900;
@@ -195,7 +195,7 @@ function industryLineChart(data) {
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x).tickValues(d3.range(years[0], years[years.length - 1] + 1)).tickFormat(d3.format("d")));
 
-  // 2022 was not surveyed: mark that year on the axis
+  // No survey in 2022.
   svg
     .append("text")
     .attr("class", "axis-label")
@@ -214,7 +214,7 @@ function industryLineChart(data) {
     .join("g")
     .attr("class", (d) => `ind-group ${kind(d)}`);
 
-  // Dashed across the gap year, solid where every year was surveyed
+  // Dashed over the 2022 gap.
   group
     .append("path")
     .attr("class", "ind-line ind-gap")
@@ -243,7 +243,7 @@ function industryLineChart(data) {
     .attr("dy", "0.35em")
     .text((d) => `${d.industry} ${d3.format(".0f")(d.values[d.values.length - 1].value)}%`);
 
-  // Hover a line (or its wide invisible twin) to bring it forward
+  // Wide invisible path makes thin lines easy to hover.
   const tip = (d) => {
     const first = d.values[0];
     const last = d.values[d.values.length - 1];
@@ -265,7 +265,7 @@ function industryLineChart(data) {
       hideTooltip();
     });
 
-  // Lines draw from left to right, then the labels appear
+  // Draw lines left to right, then show labels.
   const paths = group.selectAll(".ind-line");
   dots.style("opacity", 0);
   labels.style("opacity", 0);
@@ -280,7 +280,7 @@ function industryLineChart(data) {
       .ease(d3.easeCubicInOut)
       .attr("stroke-dashoffset", 0)
       .on("end", function () {
-        // Restore the dash pattern of the gap segment once drawn
+        // Put the gap dashes back.
         d3.select(this).attr("stroke-dasharray", this.classList.contains("ind-gap") ? "5 5" : null);
       });
     dots.transition().delay(dur(1100)).duration(dur(400)).style("opacity", 1);
@@ -288,7 +288,7 @@ function industryLineChart(data) {
   });
 }
 
-// ---------- 4. Box plot with jitter: country adoption by company size ----------
+// ---------- Box plot + jitter: countries by company size ----------
 
 function sizeBoxPlot(data) {
   const width = 900;
@@ -319,7 +319,7 @@ function sizeBoxPlot(data) {
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x).tickSize(0).tickPadding(10));
 
-  // Five-number summary per size class; whiskers reach the furthest point within 1.5 IQR
+  // Whiskers stop at 1.5 IQR.
   const stats = SIZES.map((size) => {
     const values = data.filter((d) => d.size === size).map((d) => d.value).sort(d3.ascending);
     const q1 = d3.quantile(values, 0.25);
@@ -365,7 +365,7 @@ function sizeBoxPlot(data) {
     .attr("y1", (d) => y(d.median))
     .attr("y2", (d) => y(d.median));
 
-  // One dot per country, spread sideways with a fixed random seed so it looks the same on every load
+  // Fixed seed so the jitter doesn't change on reload.
   const jitter = d3.randomUniform.source(d3.randomLcg(42))(-boxW * 0.45, boxW * 0.45);
   const points = data.map((d) => ({ ...d, dx: jitter() })).sort((a, b) => (a.country === HIGHLIGHT) - (b.country === HIGHLIGHT));
 
@@ -393,7 +393,7 @@ function sizeBoxPlot(data) {
     .style("opacity", 0)
     .text((d) => `Italy ${d3.format(".0f")(d.value)}%`);
 
-  // Boxes open out from the median, then the countries drop in
+  // Boxes open from the median, then dots fade in.
   whenVisible("#chart-size-box", () => {
     rects
       .transition()
@@ -410,7 +410,7 @@ function sizeBoxPlot(data) {
   });
 }
 
-// ---------- 5. Ridgeline: how the spread of countries moved year by year ----------
+// ---------- Ridgeline: spread of countries per year ----------
 
 function kde(kernel, thresholds, values) {
   return thresholds.map((t) => [t, d3.mean(values, (v) => kernel(t - v))]);
@@ -513,7 +513,7 @@ function adoptionRidgeline(data) {
     .attr("text-anchor", "end")
     .text((r) => r.year);
 
-  // Rug: one tick per country under each ridge, Italy drawn last and in teal
+  // One tick per country; Italy last so it's on top.
   ridge
     .append("g")
     .selectAll("line")
@@ -534,7 +534,7 @@ function adoptionRidgeline(data) {
     .attr("y1", 0)
     .attr("y2", 0);
 
-  // Ridges rise one after another, then the medians are drawn
+  // Ridges rise one by one, then the medians.
   whenVisible("#chart-ridgeline", () => {
     shapes
       .transition()
@@ -550,15 +550,180 @@ function adoptionRidgeline(data) {
   });
 }
 
+// ===================== Map =====================
+
+// Points the map must fit: Portugal to Cyprus, Malta to the North Cape.
+const MAP_FRAME = { type: "MultiPoint", coordinates: [[-11, 35], [34, 35], [-11, 71], [34, 71], [10, 34.5], [25, 71.5]] };
+
+function adoptionMap(data, geo) {
+  const width = 900;
+  const height = 760;
+
+  const years = [...new Set(data.map((d) => d.year))].sort();
+  const valueOf = new Map(data.map((d) => [`${d.country}|${d.year}`, d.value]));
+  const surveyed = new Set(data.map((d) => d.country));
+  const value = (name, year) => valueOf.get(`${name}|${year}`);
+  const euAverage = (year) => value("EU-27", year);
+  let year = years[years.length - 1];
+
+  const bin = d3.scaleThreshold().domain(HEAT_BINS).range(d3.range(HEAT_BINS.length + 1));
+  const binLabels = ["under 5%"]
+    .concat(HEAT_BINS.slice(0, -1).map((t, i) => `${t}–${HEAT_BINS[i + 1]}%`))
+    .concat([`${HEAT_BINS[HEAT_BINS.length - 1]}% or more`]);
+  legend("#legend-map", binLabels, "heat");
+  d3.select("#legend-map")
+    .append("li")
+    .call((li) => li.append("span").attr("class", "swatch map-other"))
+    .call((li) => li.append("span").text("not in the survey"));
+
+  // Equal-area, centred on Europe (EPSG:3035, what Eurostat uses).
+  const projection = d3
+    .geoAzimuthalEqualArea()
+    .rotate([-10, -52])
+    .fitExtent([[10, 10], [width - 10, height - 10]], MAP_FRAME)
+    .clipExtent([[0, 0], [width, height]]);
+  const path = d3.geoPath(projection);
+
+  const svg = createSvg("#chart-map", width, height);
+  svg.attr("aria-label", "Map of Europe colored by the share of enterprises using AI in each country, with a year selector");
+
+  svg.append("path").attr("class", "map-sea").attr("d", path({ type: "Sphere" }));
+  svg.append("path").attr("class", "map-graticule").attr("d", path(d3.geoGraticule10()));
+
+  const fillClass = (f) => {
+    const name = f.properties.name;
+    if (!surveyed.has(name)) return "map-other";
+    const v = value(name, year);
+    return v == null ? "heat-missing" : `heat-${bin(v)}`;
+  };
+
+  const countries = svg
+    .append("g")
+    .selectAll("path")
+    .data(geo.features)
+    .join("path")
+    .attr("d", path)
+    .attr("class", (f) => `map-country ${surveyed.has(f.properties.name) ? "mark is-surveyed" : "map-other"}`);
+
+  const tip = (f) => {
+    const name = f.properties.name;
+    if (!surveyed.has(name)) return `<strong>${name}</strong>Not in the Eurostat survey`;
+    const rows = years.map((y) => {
+      const v = value(name, y);
+      const line = `${y}: ${v == null ? "no data" : pct(v)}`;
+      return y === year ? `<b>${line}</b>` : line;
+    });
+    return `<strong>${name}</strong>${rows.join("<br>")}`;
+  };
+  countries.filter((f) => surveyed.has(f.properties.name)).call(addHover, tip);
+  countries
+    .filter((f) => !surveyed.has(f.properties.name))
+    .on("mouseenter", (event, f) => showTooltip(event, tip(f)))
+    .on("mousemove", moveTooltip)
+    .on("mouseleave", hideTooltip);
+
+  // Malta is under 10px wide, so it also gets a circle you can actually hover.
+  const malta = geo.features.find((f) => f.properties.name === "Malta");
+  const maltaDot = svg
+    .append("circle")
+    .datum(malta)
+    .attr("class", "map-country mark is-surveyed")
+    .attr("cx", path.centroid(malta)[0])
+    .attr("cy", path.centroid(malta)[1])
+    .attr("r", 7)
+    .call(addHover, tip);
+
+  // Italy outline on top so it shows in every color.
+  svg
+    .append("path")
+    .datum(geo.features.find((f) => f.properties.name === HIGHLIGHT))
+    .attr("class", "map-it")
+    .attr("d", path);
+
+  // Year and EU average go in the empty Atlantic corner.
+  const caption = svg.append("g").attr("class", "map-caption").attr("transform", "translate(28,60)");
+  const yearText = caption.append("text").attr("class", "map-year");
+  const euText = caption.append("text").attr("class", "map-eu").attr("y", 30);
+
+  const picker = d3.select("#map-years");
+  const buttons = picker
+    .selectAll("button")
+    .data(years)
+    .join("button")
+    .attr("type", "button")
+    .attr("class", "year-button")
+    .text((y) => y)
+    .on("click", (event, y) => {
+      stop();
+      show(y);
+    });
+  const playButton = picker
+    .append("button")
+    .attr("type", "button")
+    .attr("class", "year-button play-button")
+    .text("▶ Play")
+    .on("click", () => play());
+
+  function show(y) {
+    year = y;
+    countries.filter((f) => surveyed.has(f.properties.name)).attr("class", (f) => `map-country mark is-surveyed ${fillClass(f)}`);
+    maltaDot.attr("class", `map-country mark is-surveyed ${fillClass(malta)}`);
+    extremes(y);
+    buttons.classed("is-active", (b) => b === y).attr("aria-pressed", (b) => b === y);
+    yearText.text(y);
+    euText.text(`EU average: ${pct(euAverage(y))}`);
+  }
+
+  // Text version of the map's extremes, for anyone who can't read the colors.
+  function extremes(y) {
+    const ranked = [...surveyed]
+      .filter((c) => c !== "EU-27" && value(c, y) != null)
+      .sort((a, b) => value(b, y) - value(a, y));
+    const list = (names) => names.map((c) => `${c} ${pct(value(c, y))}`).join(", ");
+    d3.select("#map-extremes").html(`<strong>Highest in ${y}:</strong> ${list(ranked.slice(0, 3))}. <strong>Lowest:</strong> ${list(ranked.slice(-3).reverse())}.`);
+  }
+
+  // Plays through the years once. Clicking a year stops it.
+  let timer = null;
+  function stop() {
+    if (timer) timer.stop();
+    timer = null;
+    playButton.classed("is-playing", false);
+  }
+  function play() {
+    stop();
+    let i = 0;
+    show(years[i]);
+    playButton.classed("is-playing", true);
+    timer = d3.interval(() => {
+      i += 1;
+      if (i >= years.length) return stop();
+      show(years[i]);
+    }, dur(1300) || 1);
+  }
+
+  legendHighlight("#legend-map", "#chart-map .is-surveyed", (f) => {
+    const v = value(f.properties.name, year);
+    return v == null ? undefined : binLabels[bin(v)];
+  });
+
+  show(year);
+  whenVisible("#chart-map", () => {
+    if (!REDUCED) play();
+  });
+}
+
 // ---------- Load data ----------
 
 Promise.all([
-  has("#chart-heatmap") || has("#chart-ridgeline") ? load("eurostat_ai_adoption_by_year.csv") : Promise.resolve(null),
+  has("#chart-heatmap") || has("#chart-ridgeline") || has("#chart-map") ? load("eurostat_ai_adoption_by_year.csv") : Promise.resolve(null),
   has("#chart-grouped") ? load("eurostat_ai_adoption_by_size.csv") : Promise.resolve(null),
   has("#chart-industry-line") ? load("eurostat_ai_adoption_by_industry.csv") : Promise.resolve(null),
   has("#chart-size-box") ? load("eurostat_ai_adoption_size_distribution.csv") : Promise.resolve(null),
-]).then(([byYear, bySize, byIndustry, sizeDistribution]) => {
+  has("#chart-map") ? d3.json(`${DATA_ROOT}/europe_countries.geojson`) : Promise.resolve(null),
+]).then(([byYear, bySize, byIndustry, sizeDistribution, europe]) => {
   if (byYear && has("#chart-heatmap")) heatmap(byYear);
+  if (byYear && europe) adoptionMap(byYear, europe);
   if (bySize) groupedBarChart(bySize);
   if (byIndustry) industryLineChart(byIndustry);
   if (sizeDistribution) sizeBoxPlot(sizeDistribution);

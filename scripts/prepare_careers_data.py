@@ -1,11 +1,8 @@
-"""Download the raw data for the careers page (pages/careers.html) and build its CSV files.
+"""Builds the data for the careers page.
 
-Sources:
-- IMF AI Preparedness Index (AIPI), 2023, and its four pillars
-- Our World in Data: share of job postings that require AI skills (Lightcast via the AI Index Report)
+IMF AI Preparedness Index (2023) and OWID's share of AI job postings (Lightcast / AI Index).
 
-Run from the repository root:
-    python scripts/prepare_careers_data.py
+Run from the repo root: python scripts/prepare_careers_data.py
 """
 
 import json
@@ -29,10 +26,10 @@ SOURCES = {
     "owid_ai_job_postings.csv": "https://ourworldindata.org/grapher/share-artificial-intelligence-job-postings.csv?v=1&csvType=full&useColumnShortNames=true",
 }
 
-# Most countries in the AI job postings data start in 2018
+# Most countries start in 2018
 AI_POSTINGS_FROM = 2018
 
-# IMF uses ISO3 codes: EU members plus a few large economies for reference
+# EU members plus five large economies for comparison
 IMF_COUNTRIES = {
     "AUT": "Austria", "BEL": "Belgium", "BGR": "Bulgaria", "HRV": "Croatia", "CYP": "Cyprus",
     "CZE": "Czechia", "DNK": "Denmark", "EST": "Estonia", "FIN": "Finland", "FRA": "France",
