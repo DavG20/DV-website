@@ -1,10 +1,10 @@
 platform,pattern,mode,share
-Claude.ai,Directive,Automation,31.38
-Claude.ai,Feedback loop,Automation,15.97
-Claude.ai,Task iteration,Augmentation,30.41
-Claude.ai,Learning,Augmentation,16.55
-Claude.ai,Validation,Augmentation,3.08
-Claude.ai,None,None,2.61
+Chat,Directive,Automation,31.38
+Chat,Feedback loop,Automation,15.97
+Chat,Task iteration,Augmentation,30.41
+Chat,Learning,Augmentation,16.55
+Chat,Validation,Augmentation,3.08
+Chat,None,None,2.61
 API,Directive,Automation,82.75
 API,Feedback loop,Automation,6.28
 API,Task iteration,Augmentation,2.68

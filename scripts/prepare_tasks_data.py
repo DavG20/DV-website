@@ -1,28 +1,17 @@
-"""Download the raw data for the tasks page (pages/tasks.html) and build its CSV files.
+"""Builds the data for the tasks page.
 
-Sources:
-- Anthropic Economic Index, June 2026 release (Claude.ai chats and 1P API, May 2026), CC-BY
-  https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26
-- WORKBank, Shao et al. (2025), "Future of Work with AI Agents", Stanford University
-  https://huggingface.co/datasets/SALT-NLP/WORKBank
-- Eloundou, Manning, Mishkin and Rock (2024), "GPTs are GPTs", Science (MIT license)
-  https://github.com/openai/GPTs-are-GPTs
+- WORKBank (Stanford SALT): Human Agency Scale ratings from workers and AI experts.
+- Anthropic Economic Index, June 2026 release: work activities, occupation groups,
+  collaboration patterns and time estimates (May 2026).
+- GPTs are GPTs (Eloundou et al., 2024): LLM exposure for each O*NET occupation.
 
-Outputs (in data/):
-- tasks_collaboration_patterns.csv   pie charts: how people work with Claude, chat vs API
-- workbank_human_agency_scale.csv    pie charts: Human Agency Scale, workers vs experts
-- tasks_work_activities.csv          circle packing: O*NET work activities in Claude.ai chats
-- tasks_by_occupation_group.csv      automation share, usage share and time saved per occupation group
-- occupation_gpt_exposure.csv        beeswarm: exposure of each O*NET occupation to language models
+Run from the repo root: python scripts/prepare_tasks_data.py
+The first run downloads about 300 MB of raw files into data/raw/ (not committed).
 
-Run from the repository root:
-    python scripts/prepare_tasks_data.py
-
-The two Economic Index files are large (about 75 MB and 210 MB). They are downloaded once into
-data/raw/, which git ignores.
+occupation_gpt_exposure.csv is shared with the jobs page; scripts/prepare_jobs_pressure_data.py
+writes it too.
 """
 
-import sys
 from pathlib import Path
 from urllib.request import urlretrieve
 
@@ -34,26 +23,31 @@ OUT = ROOT / "data"
 
 AEI = "https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/main/release_2026_06_26/data/{}"
 WORKBANK = "https://huggingface.co/datasets/SALT-NLP/WORKBank/resolve/main/{}"
-
 SOURCES = {
-    "aei_claude_ai_2026-06-26.csv": AEI.format("aei_claude_ai_2026-06-26.csv"),
+    # Chat conversations (the release names this file after the chat product)
+    "aei_chat_2026-06-26.csv": AEI.format("aei_claude_ai_2026-06-26.csv"),
     "aei_1p_api_2026-06-26.csv": AEI.format("aei_1p_api_2026-06-26.csv"),
-    "workbank_domain_worker_metadata.csv": WORKBANK.format("worker_data/domain_worker_metadata.csv"),
-    "workbank_domain_worker_desires.csv": WORKBANK.format("worker_data/domain_worker_desires.csv"),
-    "workbank_expert_rated_technological_capability.csv": WORKBANK.format(
-        "expert_ratings/expert_rated_technological_capability.csv"
-    ),
+    "workbank_worker_desires.csv": WORKBANK.format("worker_data/domain_worker_desires.csv"),
+    "workbank_expert_ratings.csv": WORKBANK.format("expert_ratings/expert_rated_technological_capability.csv"),
     "gpts_occ_level.csv": "https://raw.githubusercontent.com/openai/GPTs-are-GPTs/main/data/occ_level.csv",
 }
 
-# The release has April and May 2026; the page shows May
+# The release has April and May 2026; the page shows May.
 MONTH = "2026-05-01"
 
-# Work activities used in less than this share of chats are left out of the circle packing
+# Conversations under this share (%) are left out of the circle packing.
 MIN_ACTIVITY_SHARE = 0.1
 
-# Collaboration patterns in the Economic Index and the mode each belongs to
-PATTERNS = {
+# Human Agency Scale levels. H1-H2 count as automation, H3-H5 as augmentation (our grouping).
+HAS_LEVELS = {
+    1: ("H1", "AI works alone", "AI agent handles the task entirely on its own", "Automation"),
+    2: ("H2", "AI with a little human input", "AI agent needs minimal human input to perform well", "Automation"),
+    3: ("H3", "Equal partnership", "AI agent and human work together as equals", "Augmentation"),
+    4: ("H4", "AI needs human input", "AI agent needs human input to complete the task", "Augmentation"),
+    5: ("H5", "Human stays in charge", "AI agent cannot work without continuous human involvement", "Augmentation"),
+}
+
+COLLABORATION_PATTERNS = {
     "directive": ("Directive", "Automation"),
     "feedback_loop": ("Feedback loop", "Automation"),
     "task_iteration": ("Task iteration", "Augmentation"),
@@ -62,16 +56,7 @@ PATTERNS = {
     "none": ("None", "None"),
 }
 
-# WORKBank Human Agency Scale. Grouping H1-H2 as automation is our own.
-HAS_LEVELS = {
-    1: ("AI works alone", "AI agent handles the task entirely on its own", "Automation"),
-    2: ("AI with a little human input", "AI agent needs minimal human input to perform well", "Automation"),
-    3: ("Equal partnership", "AI agent and human work together as equals", "Augmentation"),
-    4: ("AI needs human input", "AI agent needs human input to complete the task", "Augmentation"),
-    5: ("Human stays in charge", "AI agent cannot work without continuous human involvement", "Augmentation"),
-}
-
-# SOC 2018 major groups (military, 55-0000, is left out)
+# BLS SOC 2018 major groups
 SOC_GROUPS = {
     "11": "Management",
     "13": "Business and Financial Operations",
@@ -98,6 +83,11 @@ SOC_GROUPS = {
 }
 
 
+def write(df, name, compact=False):
+    # compact: %g writes 99 rather than 99.0
+    df.to_csv(OUT / name, index=False, float_format="%g" if compact else None)
+
+
 def download():
     RAW.mkdir(parents=True, exist_ok=True)
     for name, url in SOURCES.items():
@@ -108,142 +98,120 @@ def download():
 
 
 def read_aei(name):
-    """Global rows of one Economic Index file for the chosen month, as a long table."""
-    df = pd.read_csv(RAW / name, dtype={"node_external_id": str})
-    return df[(df.geo_level == "global") & (df.date_start == MONTH)]
+    # Global figures for the chosen month, one column per metric.
+    df = pd.read_csv(RAW / name, usecols=["date_start", "geo_id", "category_name", "hierarchy_level",
+                                          "metric_id", "value", "node_name", "node_external_id"])
+    return df[(df.geo_id == "GLOBAL") & (df.date_start == MONTH)]
 
 
-def metric(df, category, level, metric_id):
-    """One metric for every node of a category level, indexed by node id."""
-    rows = df[(df.category_name == category) & (df.hierarchy_level == level) & (df.metric_id == metric_id)]
-    return rows.set_index("node_external_id")["value"]
+def metrics(df, category, level):
+    # One row per node, in the order nodes first appear in the raw file (keeps ties stable).
+    df = df[(df.category_name == category) & (df.hierarchy_level == level)]
+    order = df[df.metric_id == "pct"].node_external_id.drop_duplicates()
+    wide = df.pivot_table(index=["node_external_id", "node_name"], columns="metric_id", values="value").reset_index()
+    return wide.set_index("node_external_id").loc[order].reset_index()
 
 
-# --- 1. Collaboration patterns: Claude.ai vs API -------------------------------------------------
+def dominant_rating(df):
+    # Most common Human Agency Scale rating per task; a tie goes to the lower level.
+    counts = df.groupby(["Task ID", "Human Agency Scale Rating"]).size().unstack(fill_value=0)
+    return counts.idxmax(axis=1)
+
+
+def human_agency_scale():
+    workers = pd.read_csv(RAW / "workbank_worker_desires.csv")
+    experts = pd.read_csv(RAW / "workbank_expert_ratings.csv")
+    # Compare on the same tasks: those that workers rated.
+    experts = experts[experts["Task ID"].isin(workers["Task ID"])]
+
+    rows = []
+    for rater, df in [("Workers", workers), ("Experts", experts)]:
+        ratings = dominant_rating(df)
+        for level, (code, label, description, mode) in HAS_LEVELS.items():
+            tasks = int((ratings == level).sum())
+            rows.append({
+                "rater": rater, "level": code, "label": label, "description": description, "mode": mode,
+                "tasks": tasks, "share": round(tasks / len(ratings) * 100, 2),
+            })
+    write(pd.DataFrame(rows), "workbank_human_agency_scale.csv")
+
+
+def work_activities(chat):
+    # Intermediate Work Activities (level 2) inside their Generalized Work Activity (level 3).
+    iwa = metrics(chat, "onet", 2)
+    gwa = metrics(chat, "onet", 3)[["node_external_id", "node_name"]]
+    gwa_names = dict(zip(gwa.node_external_id, gwa.node_name))
+
+    # IWA ids look like 4.A.1.a.1.I04; the parent GWA is 4.A.1.a.1.
+    iwa["activity_group"] = iwa.node_external_id.str.rsplit(".", n=1).str[0].map(gwa_names)
+    df = iwa.rename(columns={"node_name": "activity", "pct": "share",
+                             "collaboration_bucket_automation_pct": "automation_pct"})
+    df = df[df.share >= MIN_ACTIVITY_SHARE].sort_values("share", ascending=False, kind="stable")
+    write(df[["activity_group", "activity", "share", "automation_pct"]], "tasks_work_activities.csv", compact=True)
+
+
+def occupation_groups(chat, api):
+    # SOC major groups (level 1), chat next to the API.
+    columns = {"pct": "share", "collaboration_bucket_automation_pct": "automation"}
+    c = metrics(chat, "soc_occupation", 1)
+    a = metrics(api, "soc_occupation", 1)
+
+    df = c[["node_external_id", "node_name", "pct", "collaboration_bucket_automation_pct",
+            "human_only_time_mean", "human_with_ai_time_mean"]].merge(
+        a[["node_external_id", "pct", "collaboration_bucket_automation_pct"]],
+        on="node_external_id", suffixes=("_chat", "_api"),
+    )
+    df = df.rename(columns={
+        "node_name": "occupation_group",
+        "node_external_id": "soc_code",
+        "collaboration_bucket_automation_pct_chat": "chat_automation",
+        "collaboration_bucket_automation_pct_api": "api_automation",
+        "pct_chat": "chat_share",
+        "pct_api": "api_share",
+        "human_only_time_mean": "hours_without_ai",
+        "human_with_ai_time_mean": "minutes_with_ai",
+    })
+    # Major groups come as "11"; write them as SOC codes ("11-0000").
+    df = df[df.soc_code.isin(SOC_GROUPS)].sort_values("soc_code").copy()
+    df["occupation_group"] = df.soc_code.map(SOC_GROUPS)
+    df["soc_code"] = df.soc_code + "-0000"
+    write(df[["occupation_group", "soc_code", "chat_automation", "api_automation", "chat_share",
+              "api_share", "hours_without_ai", "minutes_with_ai"]], "tasks_by_occupation_group.csv", compact=True)
+
+
 def collaboration_patterns(chat, api):
     rows = []
-    for platform, df in [("Claude.ai", chat), ("API", api)]:
+    for platform, df in [("Chat", chat), ("API", api)]:
         overall = df[df.category_name == "overall"].set_index("metric_id")["value"]
-        for key, (pattern, mode) in PATTERNS.items():
+        for key, (pattern, mode) in COLLABORATION_PATTERNS.items():
             rows.append({"platform": platform, "pattern": pattern, "mode": mode,
                          "share": overall[f"collaboration_{key}_pct"]})
-    pd.DataFrame(rows).to_csv(OUT / "tasks_collaboration_patterns.csv", index=False)
+    write(pd.DataFrame(rows), "tasks_collaboration_patterns.csv")
 
 
-# --- 2. Human Agency Scale: workers vs AI experts ------------------------------------------------
-def human_agency_scale():
-    """Counts tasks by their dominant (most common) Human Agency Scale rating.
-
-    Follows the authors' analysis/human_agency_scale.ipynb: a worker's rating only counts for tasks
-    of their own occupation, and ties go to the lowest level.
-    """
-    meta = pd.read_csv(RAW / "workbank_domain_worker_metadata.csv")
-    workers = pd.read_csv(RAW / "workbank_domain_worker_desires.csv")
-    experts = pd.read_csv(RAW / "workbank_expert_rated_technological_capability.csv")
-    occ = "Occupation (O*NET-SOC Title)"
-    rating = "Human Agency Scale Rating"
-
-    # Each task belongs to the occupation first listed for it
-    task_occ = workers.drop_duplicates("Task").set_index("Task")[occ]
-    user_occ = meta.set_index("User ID")[occ]
-    workers = workers[workers["User ID"].map(user_occ) == workers.Task.map(task_occ)]
-
-    def dominant(df):
-        counts = df.groupby(["Task", rating]).size().unstack(fill_value=0)
-        counts = counts.reindex(columns=range(1, 6), fill_value=0)
-        return counts.idxmax(axis=1)  # first maximum = lowest level on ties
-
-    tasks = task_occ.index
-    levels = {
-        "Workers": dominant(workers).reindex(tasks).dropna(),
-        "Experts": dominant(experts).reindex(tasks).dropna(),
-    }
-    rows = []
-    for rater, dom in levels.items():
-        counts = dom.value_counts()
-        for level, (label, description, mode) in HAS_LEVELS.items():
-            n = int(counts.get(level, 0))
-            rows.append({"rater": rater, "level": f"H{level}", "label": label, "description": description,
-                         "mode": mode, "tasks": n, "share": round(100 * n / len(dom), 2)})
-    pd.DataFrame(rows).to_csv(OUT / "workbank_human_agency_scale.csv", index=False)
-
-
-# --- 3. Work activities in Claude.ai chats --------------------------------------------------------
-def work_activities(chat):
-    """O*NET intermediate work activities (IWA) with their generalized work activity (GWA) group."""
-    share = metric(chat, "onet", 2, "pct")
-    automation = metric(chat, "onet", 2, "collaboration_bucket_automation_pct")
-    iwa_names = chat[(chat.category_name == "onet") & (chat.hierarchy_level == 2)].drop_duplicates(
-        "node_external_id").set_index("node_external_id")["node_name"]
-    gwa_names = chat[(chat.category_name == "onet") & (chat.hierarchy_level == 3)].drop_duplicates(
-        "node_external_id").set_index("node_external_id")["node_name"]
-
-    df = pd.DataFrame({"share": share, "automation_pct": automation})
-    df = df[df.share >= MIN_ACTIVITY_SHARE].dropna()
-    # An IWA id is its GWA id plus ".Ixx", e.g. 4.A.1.a.1.I04 -> 4.A.1.a.1
-    df["activity_group"] = df.index.str.rsplit(".", n=1).str[0].map(gwa_names)
-    df["activity"] = df.index.map(iwa_names)
-    # Largest first; ties keep the order of the source file
-    df = df.sort_values("share", ascending=False, kind="stable")
-    df[["activity_group", "activity", "share", "automation_pct"]].to_csv(
-        OUT / "tasks_work_activities.csv", index=False, float_format="%g")
-
-
-# --- 4. Occupation groups: automation, usage share and time saved ---------------------------------
-def by_occupation_group(chat, api):
-    def get(df, metric_id):
-        return metric(df, "soc_occupation", 1, metric_id)
-
-    df = pd.DataFrame({
-        "claude_ai_automation": get(chat, "collaboration_bucket_automation_pct"),
-        "api_automation": get(api, "collaboration_bucket_automation_pct"),
-        "claude_ai_share": get(chat, "pct"),
-        "api_share": get(api, "pct"),
-        "hours_without_ai": get(chat, "human_only_time_mean"),
-        "minutes_with_ai": get(chat, "human_with_ai_time_mean"),
-    })
-    # Major groups are labelled "11" or "11-0000" depending on the file
-    df.index = df.index.str[:2]
-    df = df.reindex(list(SOC_GROUPS))
-    df.insert(0, "soc_code", [f"{code}-0000" for code in df.index])
-    df.insert(0, "occupation_group", df.index.map(SOC_GROUPS))
-    df.to_csv(OUT / "tasks_by_occupation_group.csv", index=False, float_format="%g")
-
-
-# --- 5. GPTs are GPTs: occupation exposure ---------------------------------------------------------
 def gpt_exposure():
-    """Beta exposure (E1 + 0.5 * E2) per O*NET occupation, rated by humans and by GPT-4."""
-    df = pd.read_csv(RAW / "gpts_occ_level.csv")
-    df = df.rename(columns={
-        "O*NET-SOC Code": "onet_soc_code",
-        "Title": "occupation",
-        "human_rating_beta": "exposure_human",
-        "dv_rating_beta": "exposure_gpt4",
-    })
+    # Share of an occupation's tasks exposed to LLMs: E1 + 0.5 * E2 (the paper's "beta").
+    # round_trip parses each number exactly as written, so Python's round() then gives the same
+    # last digit as the published file (e.g. 0.5375 -> 0.537, 0.4875 -> 0.488).
+    df = pd.read_csv(RAW / "gpts_occ_level.csv", float_precision="round_trip")
+    df = df.rename(columns={"O*NET-SOC Code": "onet_soc_code", "Title": "occupation"})
     major = df.onet_soc_code.str[:2]
-    df = df[major.isin(SOC_GROUPS)].copy()
-    df["soc_major_code"] = df.onet_soc_code.str[:2] + "-0000"
-    df["occupation_group"] = df.onet_soc_code.str[:2].map(SOC_GROUPS)
-    cols = ["onet_soc_code", "occupation", "soc_major_code", "occupation_group", "exposure_human", "exposure_gpt4"]
-    # Python's round() rounds the exact stored value (pandas .round(3) can differ in the last digit)
-    for col in ["exposure_human", "exposure_gpt4"]:
-        df[col] = df[col].map(lambda v: round(v, 3))
-    df[cols].to_csv(OUT / "occupation_gpt_exposure.csv", index=False)
+    df["soc_major_code"] = major + "-0000"
+    df["occupation_group"] = major.map(SOC_GROUPS)
+    df["exposure_human"] = df.human_rating_beta.map(lambda v: round(v, 3))
+    df["exposure_gpt4"] = df.dv_rating_beta.map(lambda v: round(v, 3))
+    write(df[["onet_soc_code", "occupation", "soc_major_code", "occupation_group", "exposure_human", "exposure_gpt4"]],
+          "occupation_gpt_exposure.csv")
 
 
 def main():
-    global OUT
-    # Optional: python scripts/prepare_tasks_data.py <output folder>, to compare without overwriting data/
-    if len(sys.argv) > 1:
-        OUT = Path(sys.argv[1])
-        OUT.mkdir(parents=True, exist_ok=True)
     download()
-    chat = read_aei("aei_claude_ai_2026-06-26.csv")
-    api = read_aei("aei_1p_api_2026-06-26.csv")
-    collaboration_patterns(chat, api)
     human_agency_scale()
+    chat = read_aei("aei_chat_2026-06-26.csv")
+    api = read_aei("aei_1p_api_2026-06-26.csv")
     work_activities(chat)
-    by_occupation_group(chat, api)
+    occupation_groups(chat, api)
+    collaboration_patterns(chat, api)
     gpt_exposure()
     print("Done")
 

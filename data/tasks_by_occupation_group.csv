@@ -1,4 +1,4 @@
-occupation_group,soc_code,claude_ai_automation,api_automation,claude_ai_share,api_share,hours_without_ai,minutes_with_ai
+occupation_group,soc_code,chat_automation,api_automation,chat_share,api_share,hours_without_ai,minutes_with_ai
 Management,11-0000,43.9,95.58,5.9,6.28,6.5,47.74
 Business and Financial Operations,13-0000,42.61,94.92,5.77,4.63,6.34,42.57
 Computer and Mathematical,15-0000,63.9,94.58,23.8,28.17,5.35,41.76
