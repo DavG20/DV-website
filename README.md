@@ -56,6 +56,7 @@ python scripts/prepare_data.py             # jobs and part of adoption
 python scripts/prepare_adoption_data.py    # adoption: industries, firm sizes, map
 python scripts/prepare_careers_data.py     # careers: IMF index, AI job postings
 python scripts/prepare_tasks_data.py       # tasks: work activities, time saved, Human Agency Scale, exposure
+python scripts/prepare_jobs_pressure_data.py  # jobs: the three "Jobs under pressure" charts
 ```
 
 Each script downloads its raw files into `data/raw/` (ignored by Git) and writes small CSV or
@@ -68,6 +69,7 @@ GeoJSON files into `data/`. Raw files are only downloaded if they are not alread
 | `scripts/prepare_adoption_data.py` | Eurostat `isoc_eb_ain2` and `isoc_eb_ai`, GISCO country borders | `eurostat_ai_adoption_by_industry.csv`, `eurostat_ai_adoption_size_distribution.csv`, `europe_countries.geojson` |
 | `scripts/prepare_careers_data.py` | IMF AI Preparedness Index (datamapper API), Our World in Data AI job postings | `imf_ai_preparedness.csv`, `owid_ai_job_postings.csv` |
 | `scripts/prepare_tasks_data.py` | Anthropic Economic Index June 2026 release (chat and API, May 2026), WORKBank worker and expert ratings, GPTs are GPTs `occ_level.csv` (about 300 MB on the first run) | `tasks_work_activities.csv`, `tasks_by_occupation_group.csv`, `tasks_collaboration_patterns.csv`, `workbank_human_agency_scale.csv`, `occupation_gpt_exposure.csv` |
+| `scripts/prepare_jobs_pressure_data.py` | Eurostat `isoc_eb_ai`, GPTs are GPTs `occ_level.csv`, Our World in Data AI job postings | `eurostat_ai_adoption_by_year.csv`, `occupation_gpt_exposure.csv`, `owid_ai_job_postings.csv` |
 
 `prepare_data.py` also writes a few extra tables (`job_exposure_all.csv` and two Eurostat
 technology tables) that no chart uses any more.
@@ -89,7 +91,23 @@ The script rebuilds the five Tasks files exactly as they are in `data/`.
   loop, task iteration, learning, validation, none) in chat and API traffic.
 - `occupation_gpt_exposure.csv`: exposure E1 + ½ E2 per O*NET occupation (human and GPT-4
   ratings), rounded to 3 decimals and tagged with its SOC major group. The jobs page uses this
-  file too, and `scripts/prepare_jobs_pressure_data.py` also writes it.
+  file too (see below).
+
+### Jobs under pressure data (`scripts/prepare_jobs_pressure_data.py`)
+
+The "Jobs under pressure" section of the jobs page has three charts. The script builds the file
+each one loads, so the section can be rebuilt on its own:
+
+- `eurostat_ai_adoption_by_year.csv` (line chart): share of enterprises with 10 or more employees
+  that use at least one AI technology, for the EU-27, the member states and Norway. There was no
+  survey in 2022, so that year is left out.
+- `occupation_gpt_exposure.csv` (scatter plot): the same file as on the tasks page.
+- `owid_ai_job_postings.csv` (ridgeline): share of job postings that ask for AI skills, per
+  country and year, from 2018.
+
+These three files are shared with other pages, so other scripts write them too
+(`prepare_data.py`, `prepare_tasks_data.py` and `prepare_careers_data.py`) with the same columns.
+A later run simply overwrites the earlier copy.
 
 ## Data sources
 
