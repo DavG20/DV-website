@@ -129,16 +129,6 @@
       });
   }
 
-  function statTiles() {
-    d3.selectAll(".stat-number").each(function () {
-      const el = d3.select(this);
-      const to = +this.dataset.count;
-      const suffix = this.dataset.suffix || "";
-      el.text(`0${suffix}`);
-      countUp(el, to, (v) => `${Math.round(v)}${suffix}`, 1400);
-    });
-  }
-
   function truncate(text, max) {
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   }
@@ -797,8 +787,6 @@
   // changed (for example a renamed column) is never paired with an older copy of the page's script.
   const FETCH = { cache: "no-cache" };
   const load = (file) => d3.csv(`${DATA_ROOT}/${file}`, FETCH, num);
-
-  if (has("#stat-row")) whenVisible("#stat-row", statTiles);
 
   Promise.all([
     load("workbank_human_agency_scale.csv").then((rows) => rows.map((d) => ({ ...d, platform: d.rater, pattern: d.label }))),
