@@ -98,3 +98,10 @@
 }
 .play-button { margin-left: 0.5rem; }
 .play-button.is-playing { border-color: var(--accent); color: var(--accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .career-map-country,
+  .year-button {
+    transition: none;
+  }
+}
