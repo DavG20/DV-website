@@ -63,7 +63,7 @@
           behind Germany (0.75), France (0.70) and Spain (0.65). Countries that are better prepared
           are more likely to see new AI-related roles appear first.
         </p>
-        <p class="source">Source: <a href="https://www.imf.org/external/datamapper/AI_PI@AIPI/ADVEC/EME/LIC">IMF, AI Preparedness Index</a> (AIPI), 2023.</p>
+        <p class="source">Source: <a href="https://www.imf.org/external/datamapper/AI_PI@AIPI/ADVEC/EME/LIC">IMF, AI Preparedness Index</a> (AIPI), 2023. A single-year score of readiness, not of jobs created, and with no error range. See the <a href="methodology.html#limitations">methodology</a>.</p>
       </article>
 
       <article class="chart-block">
@@ -234,6 +234,17 @@
       </article>
     </section>
 
+    <section class="content-panel" id="careers-method" aria-labelledby="careers-method-title">
+      <h2 id="careers-method-title">How this page was built</h2>
+      <ul class="upcoming-list">
+        <li><strong>Data.</strong> The IMF AI Preparedness Index (2023) covers 27 EU countries plus the US, UK, China, Japan and India. The share of job postings asking for AI skills comes from Our World in Data (Lightcast): 18 countries in 2018 and 2019, 22 from 2020 to 2025. Borders come from Eurostat GISCO.</li>
+        <li><strong>Cleaning.</strong> No values were filled in. Countries or years without data stay grey. Years before 2018 are left out.</li>
+        <li><strong>Processing.</strong> The heatmap and map group the share of postings into classes: under 0.5%, then steps of 0.5 points up to 3%, and 3% or more. The box plot draws whiskers to the furthest country within 1.5 times the interquartile range and marks countries beyond that as outliers. Changes between years are in percentage points.</li>
+        <li><strong>Limits.</strong> Postings show what employers ask for, not who gets hired, and only cover online postings in 22 countries. The preparedness index is a single-year readiness score, not a measure of jobs created, and has no error range.</li>
+      </ul>
+      <p class="source">Full details: <a href="methodology.html">methodology</a>. Data preparation: <code>scripts/prepare_careers_data.py</code>.</p>
+    </section>
+
     <nav class="page-turn" aria-label="Continue exploring">
       <a class="page-turn-prev" href="adoption.html">
         <span>Previous</span>
@@ -244,6 +255,9 @@
         <strong>Return home</strong>
       </a>
     </nav>
+    <p class="takeaway-link">
+      <a href="../index.html#takeaway">See what all four questions add up to</a>
+    </p>
   </main>
 
   <footer class="site-footer">
