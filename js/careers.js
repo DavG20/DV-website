@@ -170,7 +170,7 @@ function aiPostingsHeatmap(data) {
     .attr("width", x.bandwidth())
     .attr("height", y.bandwidth())
     .attr("rx", 2)
-    .style("opacity", 0)
+    .call(lockMarks)
     .call(
       addHover,
       (d) => `<strong>${d.country}, ${d.year}</strong>${d.share == null ? "No data" : `${d3.format(".2f")(d.share)}% of job postings require AI skills`}`,
@@ -181,11 +181,15 @@ function aiPostingsHeatmap(data) {
 
   // Fade in one year at a time.
   whenVisible("#chart-ai-postings", () => {
+    const total = years.length * 160 + countries.length * 10 + 400;
+    const legendEl = d3.select("#legend-ai-postings").classed("is-animating", true);
+    setTimeout(() => legendEl.classed("is-animating", false), dur(total));
     cellMarks
       .transition()
       .delay((d) => dur(years.indexOf(d.year) * 160 + countries.indexOf(d.country) * 10))
       .duration(dur(400))
-      .style("opacity", 1);
+      .style("opacity", 1)
+      .call(unlockOnEnd);
   });
 }
 
@@ -214,6 +218,8 @@ function aiPostingsDumbbell(data) {
   controls.end.selectAll("option").data(years).join("option").attr("value", (d) => d).text((d) => d);
   controls.start.property("value", years[0]);
   controls.end.property("value", years[years.length - 1]);
+
+  const reveal = revealOnView("#chart-dumbbell");
 
   function render() {
     const startYear = +controls.start.property("value");
@@ -312,17 +318,23 @@ function aiPostingsDumbbell(data) {
       .attr("class", (d) => `dumbbell-row${highlightItaly && d.country === HIGHLIGHT ? " is-italy" : ""}`)
       .attr("transform", (d) => `translate(0,${y(d.country) + y.bandwidth() / 2})`);
 
-    rows.append("line")
-      .attr("x1", (d) => x(d.start)).attr("x2", (d) => x(d.end)).attr("y1", 0).attr("y2", 0)
+    const stems = rows.append("line")
+      .attr("x1", (d) => x(d.start)).attr("x2", (d) => x(d.start)).attr("y1", 0).attr("y2", 0)
       .attr("stroke", "var(--axis)").attr("stroke-width", 2.5).attr("stroke-linecap", "round");
 
     rows.append("circle").attr("class", "mark heat-4")
       .attr("cx", (d) => x(d.start)).attr("cy", 0).attr("r", 6)
       .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
 
-    rows.append("circle").attr("class", (d) => `mark ${highlightItaly && d.country === HIGHLIGHT ? "prep-1" : "prep-0"}`)
-      .attr("cx", (d) => x(d.end)).attr("cy", 0).attr("r", (d) => highlightItaly && d.country === HIGHLIGHT ? 7 : 6)
+    const endDots = rows.append("circle").attr("class", (d) => `mark ${highlightItaly && d.country === HIGHLIGHT ? "prep-1" : "prep-0"}`)
+      .attr("cx", (d) => x(d.start)).attr("cy", 0).attr("r", (d) => highlightItaly && d.country === HIGHLIGHT ? 7 : 6)
       .call(addHover, (d) => `<strong>${d.country}</strong>${startYear}: ${formatShare(d.start)}<br>${endYear}: ${formatShare(d.end)}<br>Change: ${formatPP(d.change)}${d.relative == null ? "" : `<br>Relative change: ${d3.format("+.1f")(d.relative)}%`}`);
+
+    reveal(() => {
+      const delay = (d, i) => dur(Math.min(i, 20) * 25);
+      stems.transition().delay(delay).duration(dur(700)).ease(d3.easeCubicOut).attr("x2", (d) => x(d.end));
+      endDots.transition().delay(delay).duration(dur(700)).ease(d3.easeCubicOut).attr("cx", (d) => x(d.end));
+    });
   }
 
   controls.start.on("change", () => {
@@ -380,6 +392,8 @@ function aiPostingsTrend(data) {
   const latestYear = d3.max(years);
   const byCountry = d3.group(data, (d) => d.country);
 
+  const reveal = revealOnView("#chart-ai-trend");
+
   function render() {
     const group = AI_TREND_GROUPS[control.property("value")] || AI_TREND_GROUPS.europe;
     const wanted = group.countries ? new Set(group.countries) : null;
@@ -433,7 +447,7 @@ function aiPostingsTrend(data) {
       .y((d) => y(+d.share))
       .curve(d3.curveMonotoneX);
 
-    svg.append("g")
+    const lines = svg.append("g")
       .selectAll("path")
       .data(series)
       .join("path")
@@ -443,13 +457,17 @@ function aiPostingsTrend(data) {
       .attr("stroke-linejoin", "round")
       .attr("stroke-linecap", "round")
       .attr("opacity", (d) => (d.country === HIGHLIGHT ? 1 : 0.82))
-      .attr("d", (d) => line(d.values));
+      .attr("d", (d) => line(d.values))
+      .each(function () {
+        const length = this.getTotalLength();
+        d3.select(this).attr("stroke-dasharray", `${length} ${length}`).attr("stroke-dashoffset", length);
+      });
 
     const points = series.flatMap((item) => item.values.map((row) => ({
       ...row,
       country: item.country,
     })));
-    svg.append("g")
+    const dots = svg.append("g")
       .selectAll("circle")
       .data(points)
       .join("circle")
@@ -458,7 +476,27 @@ function aiPostingsTrend(data) {
       .attr("cy", (d) => y(+d.share))
       .attr("r", (d) => d.country === HIGHLIGHT ? 4.8 : 3.2)
       .attr("fill", (d) => colorByCountry.get(d.country))
+      .call(lockMarks)
       .call(addHover, (d) => `<strong>${d.country}</strong>${d.year}: ${formatAIShare(+d.share)} of job postings`);
+
+    reveal(() => {
+      const drawMs = 1200;
+      lines.transition()
+        .delay((d, i) => dur(Math.min(i, 10) * 60))
+        .duration(dur(drawMs))
+        .ease(d3.easeLinear)
+        .attr("stroke-dashoffset", 0)
+        .on("end", function () {
+          d3.select(this).attr("stroke-dasharray", null).attr("stroke-dashoffset", null);
+        });
+      const [firstYear, lastYear] = d3.extent(years);
+      const seriesIndex = new Map(series.map((item, i) => [item.country, i]));
+      dots.transition()
+        .delay((d) => dur(Math.min(seriesIndex.get(d.country), 10) * 60 + ((+d.year - firstYear) / (lastYear - firstYear || 1)) * drawMs))
+        .duration(dur(300))
+        .style("opacity", 1)
+        .call(unlockOnEnd);
+    });
 
     const legend = d3.select("#legend-ai-trend");
     const items = legend.selectAll("li").data(series, (d) => d.country).join((enter) => {
@@ -539,11 +577,14 @@ function aiPostingsBoxplot(data) {
     .call(d3.axisBottom(x).tickFormat(d3.format("d")));
 
   const boxWidth = Math.min(42, x.bandwidth() * 0.58);
+  const boxTransform = (d, scale) =>
+    `translate(${x(d.year) + x.bandwidth() / 2},${y(d.median)}) scale(1,${scale}) translate(0,${-y(d.median)})`;
   const boxes = svg.append("g").selectAll("g.box")
     .data(yearGroups)
     .join("g")
     .attr("class", "box")
-    .attr("transform", (d) => `translate(${x(d.year) + x.bandwidth() / 2},0)`);
+    .style("pointer-events", "none")
+    .attr("transform", (d) => boxTransform(d, 0.001));
 
   boxes.append("line")
     .attr("x1", 0).attr("x2", 0)
@@ -575,7 +616,7 @@ function aiPostingsBoxplot(data) {
     ...row,
     year: group.year,
   })));
-  svg.append("g")
+  const outlierDots = svg.append("g")
     .selectAll("circle")
     .data(outliers)
     .join("circle")
@@ -583,7 +624,22 @@ function aiPostingsBoxplot(data) {
     .attr("cx", (d) => x(+d.year) + x.bandwidth() / 2)
     .attr("cy", (d) => y(+d.share))
     .attr("r", 4.5)
+    .call(lockMarks)
     .call(addHover, (d) => `<strong>${d.country}, ${d.year}</strong>${formatAIShare(+d.share)} of job postings`);
+
+  whenVisible("#chart-ai-boxplot", () => {
+    boxes.transition()
+      .delay((d, i) => dur(i * 120))
+      .duration(dur(700))
+      .ease(d3.easeCubicOut)
+      .attr("transform", (d) => boxTransform(d, 1))
+      .call(unlockOnEnd);
+    outlierDots.transition()
+      .delay((d) => dur(yearGroups.findIndex((g) => g.year === +d.year) * 120 + 600))
+      .duration(dur(400))
+      .style("opacity", 1)
+      .call(unlockOnEnd);
+  });
 
   const latest = yearGroups[yearGroups.length - 1];
   d3.select("#ai-boxplot-insight").text(
@@ -609,6 +665,8 @@ function aiPostingsJitter(data) {
     for (const character of country) hash = ((hash * 31) + character.charCodeAt(0)) >>> 0;
     return ((hash % 1000) / 1000 - 0.5) * 0.38;
   };
+
+  const reveal = revealOnView("#chart-ai-jitter");
 
   function render() {
     const selectedYear = control.property("value");
@@ -649,17 +707,29 @@ function aiPostingsJitter(data) {
       .attr("text-anchor", "middle")
       .text("Year");
 
-    svg.append("g")
+    const radius = (d) => (d.country === HIGHLIGHT ? 6.2 : 4.2);
+    const dots = svg.append("g")
       .selectAll("circle")
       .data(points)
       .join("circle")
       .attr("class", "mark")
       .attr("cx", (d) => x(+d.year + jitterForCountry(d.country)))
       .attr("cy", (d) => y(+d.share))
-      .attr("r", (d) => d.country === HIGHLIGHT ? 6.2 : 4.2)
+      .attr("r", 0)
       .attr("fill", (d) => d.country === HIGHLIGHT ? "var(--accent)" : "var(--blue-500)")
       .attr("stroke", (d) => d.country === HIGHLIGHT ? "var(--text)" : "none")
+      .call(lockMarks)
       .call(addHover, (d) => `<strong>${d.country}, ${d.year}</strong>${formatAIShare(+d.share)} of job postings`);
+
+    reveal(() => {
+      dots.transition()
+        .delay((d) => dur(((x(+d.year + jitterForCountry(d.country)) - margin.left) / (width - margin.left - margin.right)) * 500))
+        .duration(dur(450))
+        .ease(d3.easeBackOut.overshoot(2))
+        .attr("r", radius)
+        .style("opacity", 1)
+        .call(unlockOnEnd);
+    });
 
     const yearForInsight = selectedYear === "all" ? d3.max(years) : +selectedYear;
     const yearRows = data.filter((d) => +d.year === yearForInsight).slice().sort((a, b) => d3.ascending(+a.share, +b.share));
@@ -735,7 +805,8 @@ function aiJobDemandMap(data, geo) {
     .data(geo.features)
     .join("path")
     .attr("d", path)
-    .attr("class", countryClass);
+    .attr("class", countryClass)
+    .call(lockMarks);
 
   const tooltipText = (feature) => {
     const country = feature.properties.name;
@@ -750,8 +821,9 @@ function aiJobDemandMap(data, geo) {
   countries.call(addHover, tooltipText);
 
   const italy = geo.features.find((feature) => feature.properties.name === HIGHLIGHT);
+  let italyOutline = null;
   if (italy) {
-    svg.append("path").datum(italy).attr("class", "career-map-italy").attr("d", path);
+    italyOutline = svg.append("path").datum(italy).attr("class", "career-map-italy").attr("d", path).style("opacity", 0);
   }
 
   const caption = svg.append("g").attr("class", "career-map-caption").attr("transform", "translate(28,60)");
@@ -794,7 +866,10 @@ function aiJobDemandMap(data, geo) {
 
   function show(selectedYear) {
     year = selectedYear;
-    countries.attr("class", countryClass);
+    // Keep the hover marker and tooltip across the class reset.
+    const hovered = new Set(countries.filter(".active").nodes());
+    countries.attr("class", countryClass).classed("active", function () { return hovered.has(this); });
+    countries.filter(".active").each((d) => tooltip.html(tooltipText(d)));
     buttons.classed("is-active", (buttonYear) => buttonYear === selectedYear)
       .attr("aria-pressed", (buttonYear) => buttonYear === selectedYear);
     yearText.text(selectedYear);
@@ -813,8 +888,13 @@ function aiJobDemandMap(data, geo) {
     stop();
     let index = years.indexOf(year);
     playButton.classed("is-playing", true).text("Playing…");
+    // On the last year, restart from the first right away.
+    if (index === years.length - 1) {
+      index = 0;
+      show(years[index]);
+    }
     timer = d3.interval(() => {
-      index = (index + 1) % years.length;
+      index += 1;
       show(years[index]);
       if (index === years.length - 1) stop();
     }, 1100);
@@ -826,6 +906,18 @@ function aiJobDemandMap(data, geo) {
   });
 
   show(year);
+
+  whenVisible("#chart-career-map", () => {
+    const legendEl = d3.select("#legend-career-map").classed("is-animating", true);
+    const total = countries.size() * 14 + 500 + 400;
+    setTimeout(() => legendEl.classed("is-animating", false), dur(total));
+    countries.transition()
+      .delay((d, i) => dur(i * 14))
+      .duration(dur(500))
+      .style("opacity", 1)
+      .call(unlockOnEnd);
+    if (italyOutline) italyOutline.transition().delay(dur(countries.size() * 14 + 200)).duration(dur(400)).style("opacity", 1);
+  });
 }
 
 // ---------- Load data ----------

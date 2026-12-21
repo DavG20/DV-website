@@ -86,13 +86,32 @@ function legendHighlight(container, markSelector, keyOf) {
     .selectAll("li")
     .style("cursor", "pointer")
     .on("mouseenter", function (event, label) {
+      if (d3.select(container).classed("is-animating")) return;
       d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", (l) => (l === label ? 1 : 0.4));
       d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", (m) => (keyOf(m) === label ? 1 : 0.15));
     })
     .on("mouseleave", function () {
+      if (d3.select(container).classed("is-animating")) return;
       d3.select(container).selectAll("li").transition("hl").duration(150).style("opacity", 1);
       d3.selectAll(markSelector).transition("hl").duration(200).style("opacity", 1);
     });
+}
+
+const lockMarks = (selection) => selection.style("opacity", 0).style("pointer-events", "none");
+const unlockOnEnd = (transition) => transition.on("end.unlock", function () { d3.select(this).style("pointer-events", null); });
+
+// Like whenVisible, but redraws after the first view reveal immediately.
+function revealOnView(selector) {
+  let visible = false;
+  let latest = null;
+  whenVisible(selector, () => {
+    visible = true;
+    if (latest) latest();
+  });
+  return (fn) => {
+    latest = fn;
+    if (visible) fn();
+  };
 }
 
 // Rounds shares so a waffle always has exactly 100 squares.
