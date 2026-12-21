@@ -186,6 +186,53 @@
   line-height: 1.6;
 }
 
+.band-takeaway {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.band-takeaway h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  color: var(--unige-blue);
+}
+
+.takeaway-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.takeaway-list li {
+  border-left: 4px solid var(--unige-blue);
+  padding: 0.25rem 0 0.25rem 1rem;
+  max-width: 34rem;
+}
+
+.takeaway-list strong {
+  display: block;
+  color: var(--unige-blue);
+  font-family: var(--font-display);
+}
+
+.takeaway-close {
+  margin: 2rem 0 0;
+  max-width: 42rem;
+}
+
+.takeaway-close a {
+  color: var(--accent-text);
+}
+
+@media (max-width: 720px) {
+  .takeaway-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 .band-question {
   position: relative;
   overflow: hidden;
