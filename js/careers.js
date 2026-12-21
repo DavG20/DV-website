@@ -1,13 +1,11 @@
-// Charts for pages/careers.html (supporting question 04).
-// Needs js/common.js (DATA_ROOT, has, load, createSvg, legend, addHover, whenVisible, dur, legendHighlight).
-// All colors live in css/style.css; marks only get class names here.
+// Careers page charts. Needs common.js.
 
 const AI_POSTING_BINS = [0.5, 1, 1.5, 2, 2.5, 3]; // % of job postings -> 7 bins
 const HIGHLIGHT = "Italy";
 
 const fmtIndex = d3.format(".2f");
 
-// ---------- 1. Bar chart: IMF AI Preparedness Index ----------
+// ---------- Bar chart: IMF AI Preparedness Index ----------
 
 function preparednessBarChart(data) {
   const width = 900;
@@ -91,7 +89,7 @@ function preparednessBarChart(data) {
 
   legendHighlight("#legend-preparedness", "#chart-preparedness .mark", (d) => kindLabels[kind(d)]);
 
-  // Bars grow from the axis, top to bottom; values appear once each bar is in place
+  // Grow the bars, then show the values.
   whenVisible("#chart-preparedness", () => {
     bars
       .transition()
@@ -107,7 +105,7 @@ function preparednessBarChart(data) {
   });
 }
 
-// ---------- 2. Heatmap: share of job postings that require AI skills ----------
+// ---------- Heatmap: AI job postings ----------
 
 function aiPostingsHeatmap(data) {
   const years = d3.range(d3.min(data, (d) => d.year), d3.max(data, (d) => d.year) + 1);
@@ -120,7 +118,7 @@ function aiPostingsHeatmap(data) {
     ))
     .map(([country]) => country);
 
-  // Fill in years without data so they show as empty cells
+  // Add empty cells for missing years.
   const cells = countries.flatMap((country) =>
     years.map((year) => data.find((d) => d.country === country && d.year === year) ?? { country, year, share: null }),
   );
@@ -178,10 +176,10 @@ function aiPostingsHeatmap(data) {
       (d) => `<strong>${d.country}, ${d.year}</strong>${d.share == null ? "No data" : `${d3.format(".2f")(d.share)}% of job postings require AI skills`}`,
     );
 
-  // The extra "no data" legend item has no datum, so it highlights the empty cells
+  // "no data" has no datum, so hovering it picks out the empty cells.
   legendHighlight("#legend-ai-postings", "#chart-ai-postings .mark", (d) => (d.share == null ? undefined : binLabels[bin(d.share)]));
 
-  // Cells fade in year by year, so the color spreads from left to right
+  // Fade in one year at a time.
   whenVisible("#chart-ai-postings", () => {
     cellMarks
       .transition()
@@ -678,6 +676,158 @@ function aiPostingsJitter(data) {
   render();
 }
 
+// ---------- Map: European demand for AI skills ----------
+
+const CAREER_MAP_FRAME = {
+  type: "MultiPoint",
+  coordinates: [[-11, 35], [34, 35], [-11, 71], [34, 71], [10, 34.5], [25, 71.5]],
+};
+
+function aiJobDemandMap(data, geo) {
+  if (!has("#chart-career-map") || !geo?.features?.length) return;
+
+  const years = Array.from(new Set(data.map((d) => +d.year))).sort(d3.ascending);
+  const geoNames = new Set(geo.features.map((feature) => feature.properties.name));
+  const countriesWithData = new Set(data.map((d) => d.country).filter((country) => geoNames.has(country)));
+  const valueByKey = new Map(data.map((d) => [`${d.country}|${+d.year}`, +d.share]));
+  const value = (country, year) => valueByKey.get(`${country}|${year}`);
+  const bin = d3.scaleThreshold().domain(AI_POSTING_BINS).range(d3.range(AI_POSTING_BINS.length + 1));
+  const binLabels = [`under ${AI_POSTING_BINS[0]}%`]
+    .concat(AI_POSTING_BINS.slice(0, -1).map((threshold, i) => `${threshold}–${AI_POSTING_BINS[i + 1]}%`))
+    .concat([`${AI_POSTING_BINS[AI_POSTING_BINS.length - 1]}% or more`]);
+
+  legend("#legend-career-map", binLabels, "heat");
+  d3.select("#legend-career-map")
+    .append("li")
+    .call((item) => item.append("span").attr("class", "swatch heat-missing"))
+    .call((item) => item.append("span").text("no data for this year"));
+  d3.select("#legend-career-map")
+    .append("li")
+    .call((item) => item.append("span").attr("class", "swatch career-map-no-data-swatch"))
+    .call((item) => item.append("span").text("not covered by dataset"));
+
+  const width = 900;
+  const height = 760;
+  const projection = d3
+    .geoAzimuthalEqualArea()
+    .rotate([-10, -52])
+    .fitExtent([[10, 10], [width - 10, height - 10]], CAREER_MAP_FRAME)
+    .clipExtent([[0, 0], [width, height]]);
+  const path = d3.geoPath(projection);
+  const svg = createSvg("#chart-career-map", width, height);
+  svg.attr("aria-label", "Map of Europe showing the share of online job postings requiring AI skills by country and year");
+
+  svg.append("path").attr("class", "career-map-sea").attr("d", path({ type: "Sphere" }));
+  svg.append("path").attr("class", "career-map-graticule").attr("d", path(d3.geoGraticule10()));
+
+  let year = d3.max(years);
+  const countryClass = (feature) => {
+    const country = feature.properties.name;
+    if (!countriesWithData.has(country)) return "career-map-country career-map-no-data";
+    const currentValue = value(country, year);
+    const fill = Number.isFinite(currentValue) ? `heat-${bin(currentValue)}` : "heat-missing";
+    return `career-map-country is-surveyed ${fill}`;
+  };
+
+  const countries = svg
+    .append("g")
+    .selectAll("path")
+    .data(geo.features)
+    .join("path")
+    .attr("d", path)
+    .attr("class", countryClass);
+
+  const tooltipText = (feature) => {
+    const country = feature.properties.name;
+    if (!countriesWithData.has(country)) {
+      return `<strong>${country}</strong>No AI job-posting observations for this country in the selected dataset.`;
+    }
+    const currentValue = value(country, year);
+    return Number.isFinite(currentValue)
+      ? `<strong>${country}</strong>${year}: ${formatAIShare(currentValue)} of online job postings require at least one AI skill`
+      : `<strong>${country}</strong>No data for ${year}.`;
+  };
+  countries.call(addHover, tooltipText);
+
+  const italy = geo.features.find((feature) => feature.properties.name === HIGHLIGHT);
+  if (italy) {
+    svg.append("path").datum(italy).attr("class", "career-map-italy").attr("d", path);
+  }
+
+  const caption = svg.append("g").attr("class", "career-map-caption").attr("transform", "translate(28,60)");
+  const yearText = caption.append("text").attr("class", "career-map-year");
+  const coverageText = caption.append("text").attr("class", "career-map-coverage").attr("y", 30);
+
+  const picker = d3.select("#career-map-years");
+  const buttons = picker
+    .selectAll("button.year-button")
+    .data(years)
+    .join("button")
+    .attr("type", "button")
+    .attr("class", "year-button")
+    .text((selectedYear) => selectedYear)
+    .on("click", (event, selectedYear) => {
+      stop();
+      show(selectedYear);
+    });
+  const playButton = picker
+    .append("button")
+    .attr("type", "button")
+    .attr("class", "year-button play-button")
+    .text("▶ Play")
+    .attr("aria-label", "Play the map through the available years")
+    .on("click", play);
+
+  function updateExtremes(selectedYear) {
+    const ranked = Array.from(countriesWithData)
+      .map((country) => ({ country, share: value(country, selectedYear) }))
+      .filter((row) => Number.isFinite(row.share))
+      .sort((a, b) => d3.descending(a.share, b.share));
+    const describe = (rows) => rows.map((row) => `${row.country} (${formatAIShare(row.share)})`).join(", ");
+    const highest = describe(ranked.slice(0, 3));
+    const lowest = describe(ranked.slice(-3).reverse());
+    d3.select("#career-map-extremes").html(
+      `<strong>Highest in ${selectedYear}:</strong> ${highest}. <strong>Lowest:</strong> ${lowest}. ` +
+      `${ranked.length} European countries have observations.`,
+    );
+  }
+
+  function show(selectedYear) {
+    year = selectedYear;
+    countries.attr("class", countryClass);
+    buttons.classed("is-active", (buttonYear) => buttonYear === selectedYear)
+      .attr("aria-pressed", (buttonYear) => buttonYear === selectedYear);
+    yearText.text(selectedYear);
+    coverageText.text(`${countriesWithData.size} European countries with data`);
+    updateExtremes(selectedYear);
+  }
+
+  let timer = null;
+  function stop() {
+    if (timer) timer.stop();
+    timer = null;
+    playButton.classed("is-playing", false).text("▶ Play");
+  }
+
+  function play() {
+    stop();
+    let index = years.indexOf(year);
+    playButton.classed("is-playing", true).text("Playing…");
+    timer = d3.interval(() => {
+      index = (index + 1) % years.length;
+      show(years[index]);
+      if (index === years.length - 1) stop();
+    }, 1100);
+  }
+
+  legendHighlight("#legend-career-map", "#chart-career-map .career-map-country.is-surveyed", (feature) => {
+    const currentValue = value(feature.properties.name, year);
+    return Number.isFinite(currentValue) ? binLabels[bin(currentValue)] : undefined;
+  });
+
+  show(year);
+}
+
 // ---------- Load data ----------
 
 const imfRow = (d) => {
@@ -690,14 +840,25 @@ const imfRow = (d) => {
 
 Promise.all([
   has("#chart-preparedness") ? d3.csv(`${DATA_ROOT}/imf_ai_preparedness.csv`, imfRow) : Promise.resolve(null),
-  has("#chart-ai-postings") || has("#chart-dumbbell") || has("#chart-ai-trend") || has("#chart-ai-boxplot") || has("#chart-ai-jitter")
+  has("#chart-ai-postings") || has("#chart-dumbbell") || has("#chart-ai-trend") || has("#chart-ai-boxplot") || has("#chart-ai-jitter") || has("#chart-career-map")
     ? load("owid_ai_job_postings.csv")
     : Promise.resolve(null),
-]).then(([imf, aiPostings]) => {
+  has("#chart-career-map")
+    ? d3.json(`${DATA_ROOT}/europe_countries.geojson`).catch((error) => {
+        console.error("Could not load the Europe GeoJSON for the Careers map:", error);
+        d3.select("#career-map-status").text("The map boundaries could not be loaded. Please check the GeoJSON file and try again.");
+        return null;
+      })
+    : Promise.resolve(null),
+]).then(([imf, aiPostings, europe]) => {
   if (imf) preparednessBarChart(imf);
   if (aiPostings && has("#chart-ai-postings")) aiPostingsHeatmap(aiPostings);
   if (aiPostings && has("#chart-dumbbell")) aiPostingsDumbbell(aiPostings);
   if (aiPostings && has("#chart-ai-trend")) aiPostingsTrend(aiPostings);
   if (aiPostings && has("#chart-ai-boxplot")) aiPostingsBoxplot(aiPostings);
   if (aiPostings && has("#chart-ai-jitter")) aiPostingsJitter(aiPostings);
+  if (aiPostings && europe && has("#chart-career-map")) aiJobDemandMap(aiPostings, europe);
+  else if (has("#chart-career-map") && aiPostings && !europe) {
+    d3.select("#career-map-status").text("The map could not be drawn because the Europe boundary file is unavailable.");
+  }
 });

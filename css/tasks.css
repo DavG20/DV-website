@@ -159,7 +159,7 @@
 
 .stat-auto .stat-number { color: var(--auto-700); }
 .stat-aug .stat-number { color: var(--blue-700); }
-.stat-time .stat-number { color: var(--accent); }
+.stat-time .stat-number { color: var(--accent-text); }
 
 .stat-text {
   margin: 0;

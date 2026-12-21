@@ -62,7 +62,7 @@
 }
 
 .line-label.line-eu { fill: var(--unige-blue); font-weight: 600; stroke: none; }
-.line-label.line-it { fill: var(--accent); font-weight: 600; stroke: none; }
+.line-label.line-it { fill: var(--accent-text); font-weight: 600; stroke: none; }
 
 .swatch.line-eu { background: var(--unige-blue); }
 .swatch.line-it { background: var(--accent); }

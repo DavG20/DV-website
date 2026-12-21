@@ -9,8 +9,9 @@
   --grid: #e7e7e7;
   --axis: #c2c2c2;
   --sand: #e8edf5;
-  --accent: #0a7c74;
-  --accent-soft: #d4f0ec;
+  --accent: #008b8b; /* dark cyan, for marks */
+  --accent-text: #007373; /* darker, for small text (5.5:1 on white) */
+  --accent-soft: #d2eeee;
   --accent-warm: #d4a373;
   --night: #020b1a;
   --indigo-deep: #041833;
@@ -105,7 +106,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ---------- Top bar ---------- */

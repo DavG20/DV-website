@@ -158,4 +158,4 @@ Max headline measure: ~14–22ch. Body measure: ~36–44ch.
 - [ ] Mobile stack is readable without horizontal squeeze
 - [ ] Colors/fonts match this spec
 
-When approved, implement against [index.html](../../index.html) and [css/style.css](../../css/style.css) only — question pages stay as-is for that pass.
+When approved, implement against [index.html](../../../index.html) and [css/style.css](../../../css/style.css) only — question pages stay as-is for that pass.

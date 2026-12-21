@@ -27,7 +27,7 @@
   const C = {
     blue200: "#9dc8f7", blue250: "#84b9f3", blue400: "#338ced", blue500: "#2370cd", blue600: "#1757ac", blue700: "#0e3d7e",
     auto200: "#f6d2b0", auto300: "#e8a46a", auto400: "#e0914f", auto700: "#a34c0c",
-    grey: "#d6d6d6", seafoam: "#2a9d8f", accent: "#0a7c74", slate: "#7d8996",
+    grey: "#d6d6d6", seafoam: "#2a9d8f", accent: "#008b8b", slate: "#7d8996",
     surface: "#fffcf8", sand: "#e8edf5", border: "#cfd8e4", axis: "#c2c2c2", text: "#182230", unige: "#012578",
   };
   const PAT_COLORS = [C.auto700, C.auto300, C.blue700, C.blue500, C.blue250];
