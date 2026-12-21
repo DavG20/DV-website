@@ -55,7 +55,7 @@ pip install -r requirements.txt
 python scripts/prepare_data.py             # jobs and part of adoption
 python scripts/prepare_adoption_data.py    # adoption: industries, firm sizes, map
 python scripts/prepare_careers_data.py     # careers: IMF index, AI job postings
-python scripts/prepare_tasks_data.py       # tasks: work activities, time saved, Human Agency Scale, exposure
+python scripts/prepare_tasks_data.py       # tasks: work activities, time saved, Human Agency Scale, exposure, Europe map
 ```
 
 Each script downloads its raw files into `data/raw/` (ignored by Git) and writes small CSV or
@@ -67,14 +67,14 @@ GeoJSON files into `data/`. Raw files are only downloaded if they are not alread
 | `scripts/prepare_data.py` | Anthropic Economic Index (job exposure), Eurostat `isoc_eb_ai`, ILOSTAT generative AI exposure | `job_exposure_top15.csv`, `eurostat_ai_adoption_by_year.csv`, `eurostat_ai_adoption_by_size.csv`, `ilo_exposure_by_country.csv`, `ilo_exposure_by_sex.csv` |
 | `scripts/prepare_adoption_data.py` | Eurostat `isoc_eb_ain2` and `isoc_eb_ai`, GISCO country borders | `eurostat_ai_adoption_by_industry.csv`, `eurostat_ai_adoption_size_distribution.csv`, `europe_countries.geojson` |
 | `scripts/prepare_careers_data.py` | IMF AI Preparedness Index (datamapper API), Our World in Data AI job postings | `imf_ai_preparedness.csv`, `owid_ai_job_postings.csv` |
-| `scripts/prepare_tasks_data.py` | Anthropic Economic Index June 2026 release (chat and API, May 2026), WORKBank worker and expert ratings, GPTs are GPTs `occ_level.csv` (about 300 MB on the first run) | `tasks_work_activities.csv`, `tasks_by_occupation_group.csv`, `tasks_collaboration_patterns.csv`, `workbank_human_agency_scale.csv`, `occupation_gpt_exposure.csv` |
+| `scripts/prepare_tasks_data.py` | Anthropic Economic Index June 2026 release (chat and API, May 2026), WORKBank worker and expert ratings, GPTs are GPTs `occ_level.csv` (about 300 MB on the first run) | `tasks_work_activities.csv`, `tasks_by_occupation_group.csv`, `tasks_collaboration_patterns.csv`, `workbank_human_agency_scale.csv`, `occupation_gpt_exposure.csv`, `tasks_country_usage.csv` |
 
 `prepare_data.py` also writes a few extra tables (`job_exposure_all.csv` and two Eurostat
 technology tables) that no chart uses any more.
 
 ### Tasks page data (`scripts/prepare_tasks_data.py`)
 
-The script rebuilds the five Tasks files exactly as they are in `data/`.
+The script rebuilds the six Tasks files in `data/`.
 
 - `workbank_human_agency_scale.csv`: each task gets its most common Human Agency Scale rating
   (H1 to H5; a tie goes to the lower level), then tasks are counted per level. Expert ratings are
@@ -90,6 +90,11 @@ The script rebuilds the five Tasks files exactly as they are in `data/`.
 - `occupation_gpt_exposure.csv`: exposure E1 + ½ E2 per O*NET occupation (human and GPT-4
   ratings), rounded to 3 decimals and tagged with its SOC major group. The jobs page uses this
   file too, and `scripts/prepare_jobs_pressure_data.py` also writes it.
+- `tasks_country_usage.csv`: one row per European country with published data (38) for the map:
+  share of chat conversations that are automation and augmentation, share about work, and use per
+  working-age person (the country's share of conversations divided by its share of the world's
+  working-age population). Countries are matched to `europe_countries.geojson` by its ids (EL for
+  Greece, UK for the United Kingdom).
 
 ## Data sources
 

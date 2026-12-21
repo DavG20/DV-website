@@ -4,6 +4,8 @@
 - Anthropic Economic Index, June 2026 release: work activities, occupation groups,
   collaboration patterns and time estimates (May 2026).
 - GPTs are GPTs (Eloundou et al., 2024): LLM exposure for each O*NET occupation.
+- Country figures for the Europe map; borders come from data/europe_countries.geojson
+  (built by scripts/prepare_adoption_data.py).
 
 Run from the repo root: python scripts/prepare_tasks_data.py
 The first run downloads about 300 MB of raw files into data/raw/ (not committed).
@@ -56,6 +58,22 @@ COLLABORATION_PATTERNS = {
     "none": ("None", "None"),
 }
 
+# European countries on the map: ISO 3166 alpha-3 code in the Economic Index -> id and name
+# in data/europe_countries.geojson (Eurostat GISCO, which uses EL for Greece and UK for the United Kingdom).
+EUROPE = {
+    "ALB": ("AL", "Albania"), "AUT": ("AT", "Austria"), "BEL": ("BE", "Belgium"), "BGR": ("BG", "Bulgaria"),
+    "BIH": ("BA", "Bosnia and Herzegovina"), "BLR": ("BY", "Belarus"), "CHE": ("CH", "Switzerland"),
+    "CYP": ("CY", "Cyprus"), "CZE": ("CZ", "Czechia"), "DEU": ("DE", "Germany"), "DNK": ("DK", "Denmark"),
+    "ESP": ("ES", "Spain"), "EST": ("EE", "Estonia"), "FIN": ("FI", "Finland"), "FRA": ("FR", "France"),
+    "GBR": ("UK", "United Kingdom"), "GRC": ("EL", "Greece"), "HRV": ("HR", "Croatia"), "HUN": ("HU", "Hungary"),
+    "IRL": ("IE", "Ireland"), "ISL": ("IS", "Iceland"), "ITA": ("IT", "Italy"), "LTU": ("LT", "Lithuania"),
+    "LUX": ("LU", "Luxembourg"), "LVA": ("LV", "Latvia"), "MDA": ("MD", "Moldova"), "MKD": ("MK", "North Macedonia"),
+    "MLT": ("MT", "Malta"), "MNE": ("ME", "Montenegro"), "NLD": ("NL", "Netherlands"), "NOR": ("NO", "Norway"),
+    "POL": ("PL", "Poland"), "PRT": ("PT", "Portugal"), "ROU": ("RO", "Romania"), "RUS": ("RU", "Russia"),
+    "SRB": ("RS", "Serbia"), "SVK": ("SK", "Slovakia"), "SVN": ("SI", "Slovenia"), "SWE": ("SE", "Sweden"),
+    "TUR": ("TR", "Turkey"), "UKR": ("UA", "Ukraine"),
+}
+
 # BLS SOC 2018 major groups
 SOC_GROUPS = {
     "11": "Management",
@@ -98,10 +116,10 @@ def download():
 
 
 def read_aei(name):
-    # Global figures for the chosen month, one column per metric.
-    df = pd.read_csv(RAW / name, usecols=["date_start", "geo_id", "category_name", "hierarchy_level",
+    # All geographies for the chosen month, one row per metric value.
+    df = pd.read_csv(RAW / name, usecols=["date_start", "geo_id", "geo_level", "category_name", "hierarchy_level",
                                           "metric_id", "value", "node_name", "node_external_id"])
-    return df[(df.geo_id == "GLOBAL") & (df.date_start == MONTH)]
+    return df[df.date_start == MONTH]
 
 
 def metrics(df, category, level):
@@ -189,6 +207,23 @@ def collaboration_patterns(chat, api):
     write(pd.DataFrame(rows), "tasks_collaboration_patterns.csv")
 
 
+def country_usage(chat):
+    # One row per European country: how conversations split, and how much the country uses AI.
+    # Countries below the release's sample floor are not published; the map shows them as "no data".
+    df = chat[(chat.geo_level == "country") & (chat.category_name == "overall") & chat.geo_id.isin(EUROPE)]
+    df = df.pivot_table(index="geo_id", columns="metric_id", values="value").reset_index()
+    df["map_id"] = df.geo_id.map(lambda code: EUROPE[code][0])
+    df["country"] = df.geo_id.map(lambda code: EUROPE[code][1])
+    df = df.rename(columns={
+        "collaboration_bucket_automation_pct": "automation_pct",
+        "collaboration_bucket_augmentation_pct": "augmentation_pct",
+        "use_case_work_pct": "work_pct",
+        "usage_per_capita_index": "usage_index",
+    })
+    write(df.sort_values("country")[["country", "map_id", "automation_pct", "augmentation_pct", "work_pct", "usage_index"]],
+          "tasks_country_usage.csv", compact=True)
+
+
 def gpt_exposure():
     # Share of an occupation's tasks exposed to LLMs: E1 + 0.5 * E2 (the paper's "beta").
     # round_trip parses each number exactly as written, so Python's round() then gives the same
@@ -207,11 +242,14 @@ def gpt_exposure():
 def main():
     download()
     human_agency_scale()
-    chat = read_aei("aei_chat_2026-06-26.csv")
+    chat_all = read_aei("aei_chat_2026-06-26.csv")
+    chat = chat_all[chat_all.geo_id == "GLOBAL"]
     api = read_aei("aei_1p_api_2026-06-26.csv")
+    api = api[api.geo_id == "GLOBAL"]
     work_activities(chat)
     occupation_groups(chat, api)
     collaboration_patterns(chat, api)
+    country_usage(chat_all)
     gpt_exposure()
     print("Done")
 

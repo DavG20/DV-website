@@ -139,3 +139,64 @@
   hyphens: auto;
   -webkit-hyphens: auto;
 }
+
+/* Tasks page: Europe map of automation share and AI use per person */
+#chart-usage-map svg {
+  min-width: 560px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.usage-map-sea { fill: #eef3f8; }
+.usage-map-graticule { fill: none; stroke: #dfe7f0; stroke-width: 0.6; }
+
+.usage-country {
+  stroke: var(--surface);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.usage-country.has-data { cursor: pointer; }
+.usage-country.has-data.active { stroke: var(--text); stroke-width: 1.5; }
+
+.usage-map-italy {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-caption { margin: 0.6rem 0 0; font-size: 0.95rem; color: var(--text-secondary); }
+.map-caption strong { color: var(--unige-blue); }
+
+.map-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.map-toggle-button {
+  font: inherit;
+  font-size: 0.85rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.map-toggle-button:hover { border-color: var(--blue-500); }
+.map-toggle-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.map-toggle-button.is-active {
+  background: var(--unige-blue);
+  border-color: var(--unige-blue);
+  color: #fff;
+}
+
+.map-extremes { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
