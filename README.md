@@ -55,6 +55,7 @@ pip install -r requirements.txt
 python scripts/prepare_data.py             # jobs and part of adoption
 python scripts/prepare_adoption_data.py    # adoption: industries, firm sizes, map
 python scripts/prepare_careers_data.py     # careers: IMF index, AI job postings
+python scripts/prepare_tasks_data.py       # tasks: work activities, time saved, Human Agency Scale, exposure
 ```
 
 Each script downloads its raw files into `data/raw/` (ignored by Git) and writes small CSV or
@@ -66,14 +67,29 @@ GeoJSON files into `data/`. Raw files are only downloaded if they are not alread
 | `scripts/prepare_data.py` | Anthropic Economic Index (job exposure), Eurostat `isoc_eb_ai`, ILOSTAT generative AI exposure | `job_exposure_top15.csv`, `eurostat_ai_adoption_by_year.csv`, `eurostat_ai_adoption_by_size.csv`, `ilo_exposure_by_country.csv`, `ilo_exposure_by_sex.csv` |
 | `scripts/prepare_adoption_data.py` | Eurostat `isoc_eb_ain2` and `isoc_eb_ai`, GISCO country borders | `eurostat_ai_adoption_by_industry.csv`, `eurostat_ai_adoption_size_distribution.csv`, `europe_countries.geojson` |
 | `scripts/prepare_careers_data.py` | IMF AI Preparedness Index (datamapper API), Our World in Data AI job postings | `imf_ai_preparedness.csv`, `owid_ai_job_postings.csv` |
+| `scripts/prepare_tasks_data.py` | Anthropic Economic Index June 2026 release (chat and API, May 2026), WORKBank worker and expert ratings, GPTs are GPTs `occ_level.csv` (about 300 MB on the first run) | `tasks_work_activities.csv`, `tasks_by_occupation_group.csv`, `tasks_collaboration_patterns.csv`, `workbank_human_agency_scale.csv`, `occupation_gpt_exposure.csv` |
 
 `prepare_data.py` also writes a few extra tables (`job_exposure_all.csv` and two Eurostat
 technology tables) that no chart uses any more.
 
-**Known gap.** These files in `data/` were prepared by hand and have no script in this repository
-yet: `occupation_gpt_exposure.csv`, `tasks_by_occupation_group.csv`,
-`tasks_collaboration_patterns.csv`, `tasks_work_activities.csv` and
-`workbank_human_agency_scale.csv`. Their sources are listed below and on the methodology page.
+### Tasks page data (`scripts/prepare_tasks_data.py`)
+
+The script rebuilds the five Tasks files exactly as they are in `data/`.
+
+- `workbank_human_agency_scale.csv`: each task gets its most common Human Agency Scale rating
+  (H1 to H5; a tie goes to the lower level), then tasks are counted per level. Expert ratings are
+  limited to the 844 tasks that workers rated. H1–H2 are grouped as automation and H3–H5 as
+  augmentation (our grouping).
+- `tasks_work_activities.csv`: O*NET Intermediate Work Activities in chat conversations, with
+  their share of conversations and automation share, under their Generalized Work Activity.
+  Activities under 0.1% of conversations are dropped; ties keep the order of the source file.
+- `tasks_by_occupation_group.csv`: per SOC major group, automation and usage share in chat and
+  API traffic, and the mean estimated task time without AI (hours) and with AI (minutes).
+- `tasks_collaboration_patterns.csv`: share of each collaboration pattern (directive, feedback
+  loop, task iteration, learning, validation, none) in chat and API traffic.
+- `occupation_gpt_exposure.csv`: exposure E1 + ½ E2 per O*NET occupation (human and GPT-4
+  ratings), rounded to 3 decimals and tagged with its SOC major group. The jobs page uses this
+  file too, and `scripts/prepare_jobs_pressure_data.py` also writes it.
 
 ## Data sources
 
