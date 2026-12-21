@@ -322,7 +322,7 @@
       "#chart-pack",
       size,
       size,
-      "Circle packing of work activities in Claude.ai conversations, grouped by O*NET activity group and colored by automation share"
+      "Circle packing of work activities in AI chat conversations, grouped by O*NET activity group and colored by automation share"
     );
 
     const groupCircles = svg
@@ -762,7 +762,7 @@
 
   function timeDumbbell(data) {
     const rows = data
-      .filter((d) => d.claude_ai_share >= 0.3)
+      .filter((d) => d.chat_share >= 0.3)
       .map((d) => ({ ...d, hours_with_ai: d.minutes_with_ai / 60 }))
       .sort((a, b) => d3.descending(a.hours_without_ai, b.hours_without_ai));
     const hm = (h) => (h >= 1 ? `${d3.format(".1f")(h)} hours` : `${Math.round(h * 60)} minutes`);
@@ -793,7 +793,10 @@
     }
     return d;
   };
-  const load = (file) => d3.csv(`${DATA_ROOT}/${file}`, num);
+  // "no-cache": the browser checks with the server before reusing a stored copy, so a data file that
+  // changed (for example a renamed column) is never paired with an older copy of the page's script.
+  const FETCH = { cache: "no-cache" };
+  const load = (file) => d3.csv(`${DATA_ROOT}/${file}`, FETCH, num);
 
   if (has("#stat-row")) whenVisible("#stat-row", statTiles);
 
