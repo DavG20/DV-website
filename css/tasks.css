@@ -140,6 +140,7 @@
   -webkit-hyphens: auto;
 }
 
+
 /* Tasks page: Europe map of automation share and AI use per person */
 #chart-usage-map svg {
   min-width: 560px;
@@ -200,3 +201,4 @@
 }
 
 .map-extremes { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+
