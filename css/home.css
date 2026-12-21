@@ -7,34 +7,31 @@
     linear-gradient(180deg, #061022 0%, #061022 100vh, #e8eef5 100vh, #eef2f6 55%, #e9efe9 100%);
 }
 
-/* Home: overlay nav on hero, then solid bar after scroll */
+/* Home: overlay nav on the hero. --bar goes from 0 to 1 over the first 160px of scroll
+   (set in index.html), so the bar fades in with the scroll instead of switching on. */
 .page-home .top-bar-home {
-  position: absolute;
+  --bar: 0;
+  position: fixed;
   left: 0;
   right: 0;
-  background: transparent;
-  border-bottom-color: transparent;
-  backdrop-filter: none;
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  background: rgba(243, 245, 249, calc(var(--bar) * 0.94));
+  border-bottom-color: rgba(1, 37, 120, calc(var(--bar) * 0.08));
+  box-shadow: 0 8px 24px rgba(1, 37, 120, calc(var(--bar) * 0.06));
+  backdrop-filter: blur(calc(var(--bar) * 10px));
+  -webkit-backdrop-filter: blur(calc(var(--bar) * 10px));
 }
 
 .page-home .top-bar-home .top-bar-brand,
 .page-home .top-bar-home .top-bar-nav a {
   color: rgba(255, 255, 255, 0.92);
+  transition: color 0.2s ease;
 }
 
 .page-home .top-bar-home .top-bar-nav a:hover {
   color: #fff;
 }
 
-.page-home .top-bar-home.is-scrolled {
-  position: fixed;
-  background: rgba(243, 245, 249, 0.94);
-  border-bottom-color: rgba(1, 37, 120, 0.08);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(1, 37, 120, 0.06);
-}
-
+/* Text turns dark once the bar is light enough to read it (set at --bar 0.6). */
 .page-home .top-bar-home.is-scrolled .top-bar-brand {
   color: var(--unige-blue);
 }
@@ -462,6 +459,10 @@
   .hero-copy,
   .portal {
     animation: none;
+  }
+  .page-home .top-bar-home .top-bar-brand,
+  .page-home .top-bar-home .top-bar-nav a {
+    transition: none;
   }
   .portal:hover,
   .btn:hover {

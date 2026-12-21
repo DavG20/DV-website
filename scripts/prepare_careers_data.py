@@ -7,7 +7,7 @@ Run from the repo root: python scripts/prepare_careers_data.py
 
 import json
 from pathlib import Path
-from urllib.request import urlretrieve
+from urllib.request import Request, urlopen
 
 import pandas as pd
 
@@ -54,7 +54,10 @@ def download():
         path = RAW / name
         if not path.exists():
             print(f"Downloading {name}")
-            urlretrieve(url, path)
+            # OWID refuses Python's default User-Agent, so send our own.
+            request = Request(url, headers={"User-Agent": "DV-website-data-prep"})
+            with urlopen(request) as response:
+                path.write_bytes(response.read())
 
 
 def imf_preparedness():

@@ -341,6 +341,16 @@ a {
   font-family: var(--font-body);
 }
 
+.takeaway-link {
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.takeaway-link a {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
 .source {
   color: var(--text-secondary);
   font-size: 0.85rem;
