@@ -81,7 +81,7 @@
         <div class="portal-grid">
           <a class="portal" href="pages/jobs.html">
             <div class="portal-media">
-              <img src="assets/img/portal-jobs.jpg" alt="" width="800" height="600">
+              <img src="assets/img/portal-jobs.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
             </div>
             <div class="portal-body">
               <span class="portal-index">01</span>
@@ -93,7 +93,7 @@
 
           <a class="portal" href="pages/tasks.html">
             <div class="portal-media">
-              <img src="assets/img/portal-tasks.jpg" alt="" width="800" height="600">
+              <img src="assets/img/portal-tasks.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
             </div>
             <div class="portal-body">
               <span class="portal-index">02</span>
@@ -105,7 +105,7 @@
 
           <a class="portal" href="pages/adoption.html">
             <div class="portal-media">
-              <img src="assets/img/portal-adoption.jpg" alt="" width="800" height="600">
+              <img src="assets/img/portal-adoption.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
             </div>
             <div class="portal-body">
               <span class="portal-index">03</span>
@@ -117,7 +117,7 @@
 
           <a class="portal" href="pages/careers.html">
             <div class="portal-media">
-              <img src="assets/img/portal-careers.jpg" alt="" width="800" height="600">
+              <img src="assets/img/portal-careers.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
             </div>
             <div class="portal-body">
               <span class="portal-index">04</span>
@@ -127,6 +127,26 @@
             </div>
           </a>
         </div>
+      </div>
+    </section>
+
+    <section id="takeaway" class="band band-takeaway" aria-labelledby="takeaway-title">
+      <div class="band-inner">
+        <h2 id="takeaway-title">What it adds up to</h2>
+        <p class="band-note">
+          Four questions, one picture: AI is reaching desk work first, and it is spreading fast.
+        </p>
+        <ul class="takeaway-list">
+          <li><strong>Jobs.</strong> Text, data and code jobs are the most exposed, and in richer economies roughly one worker in six holds a highly exposed job.</li>
+          <li><strong>Tasks.</strong> AI use is mostly knowledge work. Workers would hand over about half of their tasks, while experts say 62% could be done with little human input.</li>
+          <li><strong>Adoption.</strong> Firms started slowly, then moved fast: from about 8% of EU enterprises in 2023 to 20% in 2025, with Denmark at 42% and Romania at 5%.</li>
+          <li><strong>Careers.</strong> Demand for AI skills in job postings jumped in 2025 and is led by the countries best prepared for it. Italy is still below the middle.</li>
+        </ul>
+        <p class="takeaway-close">
+          Exposure is not job loss. What happens to a job depends on whether employers automate
+          its tasks or work with people, and our data shows that choice is still open.
+          See the <a href="pages/methodology.html">methodology</a> for what the numbers can and cannot say.
+        </p>
       </div>
     </section>
   </main>
@@ -163,8 +183,11 @@
 
   <script>
     const topBar = document.getElementById("top-bar");
+    // The bar fades in over the first 160px of scroll instead of switching on at one point.
     const onScroll = () => {
-      topBar.classList.toggle("is-scrolled", window.scrollY > 48);
+      const progress = Math.min(window.scrollY / 160, 1);
+      topBar.style.setProperty("--bar", progress.toFixed(3));
+      topBar.classList.toggle("is-scrolled", progress > 0.6);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

@@ -31,7 +31,7 @@
 }
 
 .pack-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -47,7 +47,7 @@
 
 .pack-group-label {
   fill: var(--unige-blue);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
   pointer-events: none;
