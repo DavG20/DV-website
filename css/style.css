@@ -96,6 +96,11 @@ a {
   border-radius: 4px;
 }
 
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 .skip-link:focus {
   top: 1rem;
 }
@@ -431,6 +436,16 @@ a {
 
 .chart-block {
   margin-top: 2.5rem;
+}
+
+/* Keep reading lines under about 75 characters; charts stay full width. */
+.content-panel > p,
+.chart-block > p,
+.section-intro,
+.answer,
+.source,
+.upcoming-list {
+  max-width: 44rem;
 }
 
 .answer {

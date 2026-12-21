@@ -120,3 +120,35 @@ const num = (d) => {
 };
 
 const load = (file) => d3.csv(`${DATA_ROOT}/${file}`, num);
+
+// Keyboard access. Charts attach tooltips with mouse events, so after they draw we
+// make marks of small charts focusable and replay the mouse handlers on focus.
+// Big charts (heatmap, dots) are skipped so Tab does not stop hundreds of times.
+const KEYBOARD_MAX = 40;
+const ENTER = ["mouseenter", "mouseover"];
+const LEAVE = ["mouseleave", "mouseout"];
+
+function makeKeyboardReachable() {
+  document.querySelectorAll("svg").forEach((svg) => {
+    if (svg.dataset.keys) return;
+    const marks = [...svg.querySelectorAll("*")].filter((el) => el.__on && el.__on.some((l) => ENTER.includes(l.type)));
+    if (!marks.length || marks.length > KEYBOARD_MAX) return;
+    svg.dataset.keys = "1";
+    marks.forEach((el) => {
+      const enter = el.__on.find((l) => ENTER.includes(l.type)).type;
+      const leave = (el.__on.find((l) => LEAVE.includes(l.type)) || { type: "mouseleave" }).type;
+      el.setAttribute("tabindex", 0);
+      el.addEventListener("focus", () => {
+        const box = el.getBoundingClientRect();
+        el.dispatchEvent(new MouseEvent(enter, { clientX: box.left + box.width / 2, clientY: box.top }));
+      });
+      el.addEventListener("blur", () => el.dispatchEvent(new MouseEvent(leave)));
+    });
+  });
+}
+
+let keyboardTimer;
+new MutationObserver(() => {
+  clearTimeout(keyboardTimer);
+  keyboardTimer = setTimeout(makeKeyboardReachable, 400);
+}).observe(document.body, { childList: true, subtree: true });
