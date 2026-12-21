@@ -106,8 +106,8 @@
             <tr>
               <td>Tasks</td>
               <td><a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index</a>, June 2026 release</td>
-              <td>Automation versus augmentation, work activities, time saved</td>
-              <td>Claude conversations, May 2026</td>
+              <td>Automation versus augmentation, work activities, time saved, and country figures for the Europe map</td>
+              <td>AI chat and API conversations, May 2026; 38 European countries on the map</td>
             </tr>
             <tr>
               <td>Jobs, Adoption</td>
@@ -116,9 +116,9 @@
               <td>EU-27 and Norway, 2021, 2023–2025, firms with 10+ employees</td>
             </tr>
             <tr>
-              <td>Adoption, Careers (maps)</td>
+              <td>Adoption, Careers, Tasks (maps)</td>
               <td><a href="https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries">Eurostat GISCO</a> country borders</td>
-              <td>Boundaries for the two maps (1:60 million)</td>
+              <td>Boundaries for the three maps (1:60 million)</td>
               <td>Europe</td>
             </tr>
             <tr>
@@ -168,7 +168,15 @@
           levels H1 and H2 as "automation" and H3 to H5 as "augmentation". This split is our own
           choice, not the authors'.</li>
         <li><strong>Small categories.</strong> Work activities that appear in under 0.1% of
-          conversations are left out of the activity chart.</li>
+          conversations are left out of the activity chart, and occupation groups with under 0.3%
+          of conversations are left out of the time chart.</li>
+        <li><strong>Human Agency Scale counts.</strong> Each task is counted under its most common
+          rating; when two ratings are equally common, the lower level wins. Expert ratings are
+          limited to the 844 tasks that workers also rated, so both pies cover the same tasks.</li>
+        <li><strong>Tasks map.</strong> The Economic Index publishes a country only when it has
+          enough conversations. Countries that are not published (for example Russia, Belarus and
+          Montenegro) stay grey; we do not estimate them. Its ISO country codes are matched to the
+          GISCO borders, which use <code>EL</code> for Greece and <code>UK</code> for the United Kingdom.</li>
       </ul>
     </section>
 
@@ -189,6 +197,12 @@
         <li><strong>Colour classes.</strong> The adoption heatmap and map share the same bins
           (under 5%, then steps of 5 points up to 30% and above), so colours mean the same thing
           on both.</li>
+        <li><strong>Tasks map.</strong> The map has two views, each with its own classes. Share
+          automated uses 2-point steps (under 45% up to 49% and over) in orange, the colour of
+          automation across the tasks page. Use per person uses steps of 1 (under 1× up to 4× and
+          over) in blue. Use per person is the country's share of all conversations divided by its
+          share of the world's working-age (15–64) population, as published in the index; 1× means
+          use in line with population.</li>
         <li><strong>Equal-area map.</strong> We use a Lambert azimuthal equal-area projection
           centred on Europe, so country area is not distorted; the choice matters because colour
           fills compare areas by eye. Malta is too small to see, so it gets a marker.</li>
@@ -204,7 +218,7 @@
           interquartile range; countries beyond that are drawn as outliers.</li>
         <li><strong>Change in percentage points.</strong> On the careers dumbbell chart, change between
           two years is the difference in share, given in percentage points (pp), not in percent.</li>
-        <li><strong>Exposure score.</strong> Occupation exposure on the jobs page is the
+        <li><strong>Exposure score.</strong> Occupation exposure on the jobs and tasks pages is the
           authors' score E1 + ½ E2: direct exposure plus half of the exposure that needs extra software.</li>
         <li><strong>Units.</strong> Percentages are percentage points of enterprises, of
           employment or of job postings; each chart states its unit in the axis or title.</li>
@@ -224,8 +238,15 @@
         <li><strong>US-centred evidence for tasks and jobs.</strong> Anthropic, WORKBank and
           Eloundou et al. cover US occupations. Their results should not be assumed to hold in
           Europe or elsewhere.</li>
-        <li><strong>One AI provider's users.</strong> The tasks page uses conversations with
-          Claude. People who use other tools, or do not use AI chat, are not in the data.</li>
+        <li><strong>One AI provider's users.</strong> The tasks page uses conversations with one
+          company's AI assistant (Anthropic). People who use other tools, or do not use AI chat, are
+          not in the data. The Europe map shows how that assistant's users in each country work,
+          not how the whole workforce does, and its differences are small: every country is between
+          41% and 51% automated.</li>
+        <li><strong>Labelled by a model, one month.</strong> Conversations are classified (task,
+          automation or augmentation, time needed) automatically by a language model, not by people,
+          and cover May 2026 only. Time savings are estimates of the task in the conversation, not
+          measured working time.</li>
         <li><strong>Surveys have sampling error.</strong> Eurostat's adoption figures come from a
           survey of firms, not a census. We removed the quality flags (see above), so small
           countries and small size classes can be less reliable than they look. Differences of one

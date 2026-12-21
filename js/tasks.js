@@ -1,7 +1,7 @@
 // Charts for pages/tasks.html. Marks get class names from css/style.css and the same colors inline,
 // so the charts stay colored even if the browser serves an old cached stylesheet.
 // Data: WORKBank (Shao et al., 2025) for the pie charts, Anthropic Economic Index June 2026 release for the
-// activity and time charts, and for the violin plot
+// activity and time charts and the Europe map, and for the violin plot
 // Eloundou et al. (2024), "GPTs are GPTs", Science (occupation-level exposure to language models).
 
 (() => {
@@ -775,6 +775,143 @@
     });
   }
 
+  // ---------- 5. Europe map: automation share and usage per working-age person, by country ----------
+  // Data: Anthropic Economic Index, June 2026 release, chat conversations, May 2026 (country level).
+  // Borders: data/europe_countries.geojson (Eurostat GISCO), shared with the Adoption and Careers maps.
+
+  const MAP_FRAME = {
+    type: "MultiPoint",
+    coordinates: [[-11, 35], [34, 35], [-11, 71], [34, 71], [10, 34.5], [25, 71.5]],
+  };
+  const MAP_NO_DATA = "#e4e2de";
+  const MAP_VIEWS = [
+    {
+      key: "automation",
+      button: "Share automated",
+      title: "Share of conversations automated",
+      note: "the rest are augmentation: a person works with AI",
+      value: (d) => d.automation_pct,
+      format: (v) => pct(v),
+      bins: [45, 47, 49],
+      labels: ["Under 45%", "45–47%", "47–49%", "49% and over"],
+      colors: [C.auto200, C.auto300, "#c66a26", C.auto700],
+      most: "Most automated",
+      least: "Least automated",
+    },
+    {
+      key: "usage",
+      button: "Use per person",
+      title: "AI use per working-age person",
+      note: "1× = in line with the country's share of the world's working-age population",
+      value: (d) => d.usage_index,
+      format: (v) => `${d3.format(".1f")(v)}×`,
+      bins: [1, 2, 3, 4],
+      labels: ["Under 1×", "1–2×", "2–3×", "3–4×", "4× and over"],
+      colors: [C.blue200, C.blue400, C.blue500, C.blue600, C.blue700],
+      most: "Highest use",
+      least: "Lowest use",
+    },
+  ];
+
+  function usageMap(data, geo) {
+    const byId = new Map(data.map((d) => [d.map_id, d]));
+    const row = (feature) => byId.get(feature.properties.id);
+
+    const width = 900;
+    const height = 760;
+    const projection = d3
+      .geoAzimuthalEqualArea()
+      .rotate([-10, -52])
+      .fitExtent([[10, 10], [width - 10, height - 10]], MAP_FRAME)
+      .clipExtent([[0, 0], [width, height]]);
+    const path = d3.geoPath(projection);
+    const svg = createSvg(
+      "#chart-usage-map",
+      width,
+      height,
+      "Map of Europe showing, for each country, the share of AI chat conversations that are automation, or AI use per working-age person"
+    );
+
+    svg.append("path").attr("class", "usage-map-sea").attr("d", path({ type: "Sphere" }));
+    svg.append("path").attr("class", "usage-map-graticule").attr("d", path(d3.geoGraticule10()));
+
+    const countries = svg
+      .append("g")
+      .selectAll("path")
+      .data(geo.features)
+      .join("path")
+      .attr("d", path)
+      .attr("class", (f) => (row(f) ? "usage-country has-data" : "usage-country"))
+      .style("fill", MAP_NO_DATA)
+      .style("opacity", REDUCED ? 1 : 0);
+
+    const italy = geo.features.find((f) => f.properties.id === "IT");
+    if (italy) svg.append("path").datum(italy).attr("class", "usage-map-italy").attr("d", path);
+
+    const caption = d3.select("#usage-map-caption");
+
+    countries.call(addHover, (f) => {
+      const d = row(f);
+      if (!d) return `<strong>${f.properties.name}</strong>No data published for this country.`;
+      return (
+        `<strong>${d.country}</strong>${pct(d.automation_pct)} of conversations automated, ${pct(d.augmentation_pct)} augmented<br>` +
+        `${pct(d.work_pct)} of conversations are about work<br>` +
+        `Uses AI ${d3.format(".1f")(d.usage_index)}× as much as its working-age population would suggest`
+      );
+    });
+
+    let view = MAP_VIEWS[0];
+    const binOf = (d) => d3.bisectRight(view.bins, view.value(d));
+    const fillOf = (f) => (row(f) ? view.colors[binOf(row(f))] : MAP_NO_DATA);
+
+    function show(next, animate) {
+      view = next;
+      buttons.classed("is-active", (v) => v === view).attr("aria-pressed", (v) => v === view);
+
+      d3.select("#legend-usage-map").selectAll("*").remove();
+      legend("#legend-usage-map", view.labels, (d, i) => `usage-${view.key}-${i}`, (d, i) => view.colors[i]);
+      d3.select("#legend-usage-map")
+        .append("li")
+        .call((li) => li.append("span").attr("class", "swatch").style("display", "inline-block")
+          .style("width", "12px").style("height", "12px").style("background", MAP_NO_DATA))
+        .call((li) => li.append("span").text("no data"));
+      legendHighlight("#legend-usage-map", "#chart-usage-map .usage-country.has-data", (f) => view.labels[binOf(row(f))]);
+
+      countries.filter(".has-data").transition("fill").duration(animate ? dur(600) : 0).style("fill", fillOf);
+      caption.html(`<strong>${view.title}</strong> · ${view.note}`);
+
+      const ranked = data.slice().sort((a, b) => d3.descending(view.value(a), view.value(b)));
+      const describe = (rows) => rows.map((d) => `${d.country} (${view.format(view.value(d))})`).join(", ");
+      d3.select("#usage-map-extremes").html(
+        `<strong>${view.most}:</strong> ${describe(ranked.slice(0, 3))}. ` +
+          `<strong>${view.least}:</strong> ${describe(ranked.slice(-3).reverse())}. ` +
+          `${data.length} European countries have data.`
+      );
+    }
+
+    const buttons = d3
+      .select("#usage-map-toggle")
+      .selectAll("button")
+      .data(MAP_VIEWS)
+      .join("button")
+      .attr("type", "button")
+      .attr("class", "map-toggle-button")
+      .text((v) => v.button)
+      .on("click", (event, v) => {
+        if (v !== view) show(v, true);
+      });
+
+    show(view, false);
+
+    whenVisible("#chart-usage-map", () => {
+      countries
+        .transition()
+        .delay((f) => dur(projection(d3.geoCentroid(f))?.[0] ?? 0) * 0.6)
+        .duration(dur(500))
+        .style("opacity", 1);
+    });
+  }
+
   // ---------- Load data ----------
 
   const num = (d) => {
@@ -799,4 +936,13 @@
     if (has("#chart-violin")) exposureViolin(exposure);
     if (has("#chart-dumbbell-time")) timeDumbbell(occupations);
   });
+
+  if (has("#chart-usage-map")) {
+    Promise.all([load("tasks_country_usage.csv"), d3.json(`${DATA_ROOT}/europe_countries.geojson`, FETCH)])
+      .then(([countries, europe]) => usageMap(countries, europe))
+      .catch((error) => {
+        console.error("Could not draw the Europe map:", error);
+        d3.select("#usage-map-status").text("The map could not be loaded. Please reload the page.");
+      });
+  }
 })();

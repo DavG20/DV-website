@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css?v=5">
-  <link rel="stylesheet" href="../css/tasks.css?v=9">
+  <link rel="stylesheet" href="../css/tasks.css?v=10">
 </head>
 <body id="top" class="page-inner" data-data-root="../data">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,11 +55,8 @@
         <ul class="legend" id="legend-pie"></ul>
         <div class="chart" id="chart-pie"></div>
         <p class="answer">
-          Workers are split almost in half. They would hand about 50% of their tasks to AI, but for the other
-          half they want to stay involved, most often as an equal partner (H3, 34% of tasks). AI experts think more can be handed over: 62% of tasks could be done by AI with little
-          or no human input, and they rate twice as many tasks as fully automatable as workers want (27% against
-          12%). So technology is ready to take on more than workers want to give it. Almost nobody, on either
-          side, thinks tasks need a person in charge all the time (H5).
+          Workers would hand about half of their tasks (50%) to AI, while AI experts say 62% could already
+          be done with little or no human input. Technology is ready to take on more than workers want to give it.
         </p>
         <p class="source">Source: <a href="https://github.com/SALT-NLP/workbank">WORKBank</a>, Shao, Zope, Jiang, Pei, Nguyen, Brynjolfsson and Yang, <a href="https://arxiv.org/abs/2506.06576">"Future of Work with AI Agents: Auditing Automation and Augmentation Potential across the U.S. Workforce"</a>, Stanford University (2025); survey January to May 2025. Task counts by dominant rating from the authors' Human Agency Scale analysis. Grouping H1–H2 as automation is our own.</p>
       </article>
@@ -74,12 +71,9 @@
         <ul class="legend" id="legend-pack"></ul>
         <div class="chart chart-square" id="chart-pack"></div>
         <p class="answer">
-          Most AI use is knowledge work. Giving advice (24% of conversations), getting information (12%),
-          creative work (12%) and writing documents (11%) make up the largest groups. Technical
-          activities lean toward automation: resolving computer problems and diagnosing system problems
-          are automated in about 84% of conversations. Activities about people and meaning stay
-          assisted: editing documents (27% automated), teaching (24%) and explaining technical details
-          (23%) are mostly done together with a person.
+          Most AI use is knowledge work: giving advice (24% of conversations), getting information (12%) and
+          creative work (12%) lead. Technical work such as fixing computer problems is mostly automated (about
+          84%), while editing, teaching and explaining are mostly done together with a person.
         </p>
         <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, chat conversations, May 2026; activities follow the <a href="https://www.onetcenter.org/database.html">O*NET intermediate work activities</a>. Activities under 0.1% of conversations are left out.</p>
       </article>
@@ -96,14 +90,9 @@
         <ul class="legend" id="legend-violin"></ul>
         <div class="chart" id="chart-violin"></div>
         <p class="answer">
-          Exposure follows the line between desk work and hands-on work. Computer and mathematical occupations
-          have a median of 60% of their tasks exposed, followed by sales, business and finance, and office and
-          administrative support (about 50%). At the other end, construction (3%), cleaning and maintenance (6%),
-          farming and production (7%) and repair work (8%) have almost no exposed tasks. The violins also show
-          that the group is not the whole story: in arts, design and media, occupations range from 0% to 84%,
-          with writers and translators among the most exposed jobs of all. About one occupation in five has
-          at least half of its tasks exposed. Exposure means AI could help with a task, not that the job will
-          disappear, which matches the chat data, where most use is still augmentation.
+          Exposure follows the line between desk work and hands-on work: computer and mathematical occupations
+          have a median of 60% of their tasks exposed, construction only 3%. Exposure means AI could help with
+          a task, not that the job will disappear.
         </p>
         <p class="source">Source: <a href="https://github.com/openai/GPTs-are-GPTs">Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs: Labor market impact potential of LLMs"</a>, <em>Science</em> 384 (2024), occupation-level data (MIT license); human-rated exposure, E1 + ½ E2. Occupations follow <a href="https://www.onetcenter.org/database.html">O*NET</a>, grouped by <a href="https://www.bls.gov/soc/2018/major_groups.htm">SOC major occupation group</a>.</p>
       </article>
@@ -117,13 +106,33 @@
         <ul class="legend" id="legend-dumbbell-time"></ul>
         <div class="chart" id="chart-dumbbell-time"></div>
         <p class="answer">
-          Tasks that would take hours shrink to under an hour. A typical management task is estimated at
-          6.5 hours without AI and 48 minutes with it; legal and business tasks drop from over 6 hours to
-          under an hour. The longest tasks come from professional desk jobs, while tasks in healthcare support or
-          food service are short to begin with. These are model-based estimates of the task in the
-          conversation, not measured working time, and they leave out the time spent checking the result.
+          Tasks that would take hours shrink to under an hour: a typical management task drops from 6.5 hours
+          to 48 minutes. These are model-based estimates, not measured working time.
         </p>
         <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, chat conversations, May 2026 (mean estimated human-only time and human-with-AI time per task).</p>
+      </article>
+
+      <article class="chart-block">
+        <h2>Where in Europe do people hand tasks over to AI?</h2>
+        <p>
+          Each country is colored by the share of its chat conversations that are automation, where AI
+          does the task itself. Switch the map to see how much each country uses AI compared with the
+          size of its working-age population. Hover over a country to see all its numbers. Italy is outlined.
+        </p>
+        <p class="swipe-hint">On a small screen, swipe the map sideways to see all of it.</p>
+        <div class="map-toggle" id="usage-map-toggle" role="group" aria-label="Choose what the map shows"></div>
+        <p class="map-caption" id="usage-map-caption" aria-live="polite"></p>
+        <ul class="legend" id="legend-usage-map"></ul>
+        <div class="chart" id="chart-usage-map"></div>
+        <p class="map-extremes" id="usage-map-extremes" aria-live="polite"></p>
+        <p class="source" id="usage-map-status" role="status" aria-live="polite"></p>
+        <p class="answer">
+          Where AI is used most, people hand it the fewest tasks. Norway, Denmark and Belgium use AI 3.6 to 4
+          times as much as their population would suggest and automate only 41–43% of conversations, while
+          Bosnia and Herzegovina and Turkey, among the lightest users, automate about half. The gaps are small:
+          every country is between 41% and 51%.
+        </p>
+        <p class="source">Source: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/release_2026_06_26">Anthropic Economic Index, June 2026 release</a>, chat conversations, May 2026, country level. Use per person is the country's share of all conversations divided by its share of the world's working-age (15–64) population. Countries with too few conversations are not published and are shown in grey. Borders: <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries">Eurostat GISCO</a>.</p>
       </article>
     </section>
 
@@ -163,6 +172,6 @@
 
   <div class="tooltip" id="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="../js/tasks.js?v=8"></script>
+  <script src="../js/tasks.js?v=9"></script>
 </body>
 </html>
